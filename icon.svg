@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#070B14"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="#0D1628" stroke="#22D3EE" stroke-opacity="0.32" stroke-width="6"/>
+  <path d="M144 316C144 240.889 194.144 180 256 180C317.856 180 368 240.889 368 316H144Z" fill="#22D3EE" fill-opacity="0.14" stroke="#22D3EE" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M236 146C236 134.954 244.954 126 256 126C267.046 126 276 134.954 276 146V176H236V146Z" fill="#22D3EE"/>
+  <rect x="116" y="334" width="280" height="26" rx="13" fill="#22D3EE"/>
+  <text x="256" y="422" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="44" fill="#F8FAFC" letter-spacing="2">DERA</text>
+</svg>
