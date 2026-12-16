@@ -1,0 +1,450 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Restaurant menu dish with category, PKR integer price, kitchen station, and optional portion variants.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "pricePkr": { "type": "integer" },
+        "defaultVariantName": { "type": "string", "maxLength": 40 },
+        "available": { "type": "boolean" },
+        "onlineVisible": { "type": "boolean" },
+        "kitchenStation": { "type": "string", "maxLength": 40 },
+        "variants": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "categoryName", "pricePkr", "available"]
+    },
+    "DailyDeal": {
+      "title": "DailyDeal",
+      "description": "Promotional daily deal published by Admin or Counter.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "portionDetails": { "type": "string", "maxLength": 200 },
+        "originalPricePkr": { "type": "integer" },
+        "dealPricePkr": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "onlineAvailable": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "dealPricePkr", "isActive"]
+    },
+    "RestaurantSettings": {
+      "title": "RestaurantSettings",
+      "description": "Global restaurant operating settings including delivery fee, tax, JazzCash, and Easypaisa account numbers.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "phoneDial": { "type": "string", "maxLength": 30 },
+        "whatsappIntl": { "type": "string", "maxLength": 30 },
+        "defaultDeliveryFeePkr": { "type": "integer" },
+        "taxPercent": { "type": "number" },
+        "easypaisaNumber": { "type": "string", "maxLength": 30 },
+        "easypaisaTitle": { "type": "string", "maxLength": 80 },
+        "jazzcashNumber": { "type": "string", "maxLength": 30 },
+        "jazzcashTitle": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "defaultDeliveryFeePkr"]
+    },
+    "Table": {
+      "title": "Table",
+      "description": "Dining room table record with floor zone, seat capacity, and occupancy state.",
+      "type": "object",
+      "properties": {
+        "tableId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 20 },
+        "label": { "type": "string", "maxLength": 40 },
+        "zone": { "type": "string", "maxLength": 40 },
+        "capacity": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["available", "occupied", "reserved", "cleaning"] },
+        "activeOrderId": { "type": "string", "maxLength": 128 },
+        "guestCount": { "type": "integer" },
+        "version": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "label", "status", "capacity"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Canonical restaurant order across Customer Web, Counter POS, Waiter App, and WhatsApp channels.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "channel": { "type": "string", "enum": ["customer_web", "counter_pos", "waiter_app", "whatsapp"] },
+        "orderType": { "type": "string", "enum": ["dine_in", "takeaway", "delivery"] },
+        "status": { "type": "string", "enum": ["new", "preparing", "ready", "dispatched", "delivered", "completed", "cancelled"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "partial", "paid", "refunded"] },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "paymentVerificationStatus": { "type": "string", "enum": ["not_required", "pending_review", "verified", "rejected"] },
+        "cashHandoverStatus": { "type": "string", "enum": ["not_applicable", "with_rider", "submitted_by_rider", "received_by_counter", "discrepancy"] },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "deliveryAddress": { "type": "string", "maxLength": 400 },
+        "items": { "type": "array" },
+        "subtotalPkr": { "type": "integer" },
+        "deliveryFeePkr": { "type": "integer" },
+        "discountPkr": { "type": "integer" },
+        "taxPkr": { "type": "integer" },
+        "totalPkr": { "type": "integer" },
+        "paidPkr": { "type": "integer" },
+        "balancePkr": { "type": "integer" },
+        "transactionId": { "type": "string", "maxLength": 100 },
+        "paymentProofPath": { "type": "string", "maxLength": 300 },
+        "riderId": { "type": "string", "maxLength": 128 },
+        "trackingToken": { "type": "string", "maxLength": 128 },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByRole": { "type": "string", "maxLength": 32 },
+        "version": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "channel", "orderType", "status", "paymentStatus", "totalPkr", "paidPkr", "balancePkr", "items"]
+    },
+    "PublicOrderTracking": {
+      "title": "PublicOrderTracking",
+      "description": "High-entropy token-gated order tracking document without exposing customer PII.",
+      "type": "object",
+      "properties": {
+        "trackingToken": { "type": "string", "minLength": 24, "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "orderType": { "type": "string", "enum": ["dine_in", "takeaway", "delivery"] },
+        "status": { "type": "string", "enum": ["new", "preparing", "ready", "dispatched", "delivered", "completed", "cancelled"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "partial", "paid", "refunded"] },
+        "totalPkr": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackingToken", "orderId", "orderNumber", "status", "totalPkr"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account with isolated PII and server/admin-controlled RBAC role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "enum": ["customer", "owner", "admin", "counter", "waiter", "kitchen", "rider"] },
+        "accountStatus": { "type": "string", "enum": ["active", "approved", "pending", "suspended", "blocked", "deleted"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "accountStatus"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Private customer profile storing phone, saved default address, and order count.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "defaultAddress": { "type": "string", "maxLength": 400 },
+        "completedOrderCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName"]
+    },
+    "CustomerAddress": {
+      "title": "CustomerAddress",
+      "description": "Saved delivery address belonging to a specific authenticated customer.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 40 },
+        "addressLine": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "isDefault": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "label", "addressLine"]
+    },
+    "LocationSharingSession": {
+      "title": "LocationSharingSession",
+      "description": "Opt-in live GPS sharing session visible only to the user and authorized delivery staff.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "active"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer rating and feedback for a completed order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 600 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "rating"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin/owner UID allowlist document for Firestore RBAC checks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Restaurant staff record with role, approval status, shift, and monthly salary in PKR.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "enum": ["owner", "admin", "counter", "waiter", "kitchen", "rider"] },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "suspended", "rejected"] },
+        "salaryPkr": { "type": "integer" },
+        "shift": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "approvalStatus"]
+    },
+    "Rider": {
+      "title": "Rider",
+      "description": "Delivery rider profile, online duty status, live coordinates, and approval status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "bike": { "type": "string", "maxLength": 60 },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "suspended", "rejected"] },
+        "isOnline": { "type": "boolean" },
+        "dutyStatus": { "type": "string", "maxLength": 32 },
+        "lastLat": { "type": "number" },
+        "lastLng": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "approvalStatus", "isOnline"]
+    },
+    "DeliveryAssignment": {
+      "title": "DeliveryAssignment",
+      "description": "Rider delivery assignment and COD cash collection/settlement tracking record.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "riderId": { "type": "string", "maxLength": 128 },
+        "riderName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["assigned", "accepted", "arrived_at_pickup", "picked_up", "on_the_way", "delivered", "failed", "cancelled"] },
+        "cashDuePkr": { "type": "integer" },
+        "cashCollectedPkr": { "type": "integer" },
+        "cashHandoverStatus": { "type": "string", "enum": ["not_applicable", "with_rider", "submitted_by_rider", "received_by_counter", "discrepancy"] },
+        "counterReceivedPkr": { "type": "integer" },
+        "discrepancyPkr": { "type": "integer" },
+        "version": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "riderId", "status", "cashDuePkr", "cashHandoverStatus"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Ingredient or raw material inventory item with unit, quantity, min threshold, and wastage tracking.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 60 },
+        "unit": { "type": "string", "maxLength": 20 },
+        "stockQty": { "type": "number" },
+        "minThreshold": { "type": "number" },
+        "unitCostPkr": { "type": "integer" },
+        "wastageQty": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "unit", "stockQty", "minThreshold"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Daily restaurant operating expense in integer PKR.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 60 },
+        "amountPkr": { "type": "integer" },
+        "note": { "type": "string", "maxLength": 400 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amountPkr", "recordedByUid"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Staff shift check-in and check-out record.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "maxLength": 128 },
+        "staffName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 32 },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "status": { "type": "string", "enum": ["present", "absent", "half_day", "leave"] },
+        "clockInAt": { "type": "string", "format": "date-time" },
+        "clockOutAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "staffName", "dateKey", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational and financial audit log entry.",
+      "type": "object",
+      "properties": {
+        "actionType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "maxLength": 32 },
+        "targetCollection": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "immutable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionType", "actorUid", "summary", "immutable"]
+    },
+    "PrintJob": {
+      "title": "PrintJob",
+      "description": "Queued 58mm or 80mm receipt/KOT print job with retry status.",
+      "type": "object",
+      "properties": {
+        "jobType": { "type": "string", "enum": ["kot", "receipt", "settlement"] },
+        "profileWidth": { "type": "string", "enum": ["58mm", "80mm"] },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["queued", "printed", "failed"] },
+        "payloadText": { "type": "string", "maxLength": 8000 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobType", "profileWidth", "status", "payloadText"]
+    },
+    "CashRegister": {
+      "title": "CashRegister",
+      "description": "Daily counter cash register opening and closing balance record.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "openingCashPkr": { "type": "integer" },
+        "closingCashPkr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "openedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "openingCashPkr", "status"]
+    }
+  },
+  "firestore": {
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Public restaurant menu catalog managed by Admin."
+    },
+    "/dailyDeals/{dealId}": {
+      "schema": { "$ref": "#/entities/DailyDeal" },
+      "description": "Active daily deals published by Admin or Counter."
+    },
+    "/restaurantSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Restaurant contact, payment account, delivery fee, and tax settings."
+    },
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/Table" },
+      "description": "Floor plan tables with live occupancy status."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "All restaurant orders across web, counter, waiter, and WhatsApp channels."
+    },
+    "/publicOrderTracking/{trackingToken}": {
+      "schema": { "$ref": "#/entities/PublicOrderTracking" },
+      "description": "Token-gated non-PII live order tracking records."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User accounts and RBAC status (strictly owner/admin isolated)."
+    },
+    "/customers/{uid}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Customer profiles with phone and default address (PII isolated)."
+    },
+    "/customerAddresses/{addressId}": {
+      "schema": { "$ref": "#/entities/CustomerAddress" },
+      "description": "Saved customer delivery addresses isolated by uid."
+    },
+    "/locationSharingSessions/{uid}": {
+      "schema": { "$ref": "#/entities/LocationSharingSession" },
+      "description": "Opt-in customer live GPS sessions for active deliveries."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer order ratings and reviews."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted Admin/Owner UID allowlist."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff directory, roles, shifts, and salaries."
+    },
+    "/riders/{riderId}": {
+      "schema": { "$ref": "#/entities/Rider" },
+      "description": "Delivery rider roster and live duty/GPS status."
+    },
+    "/deliveryAssignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/DeliveryAssignment" },
+      "description": "Delivery rider assignments and COD cash settlement records."
+    },
+    "/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Kitchen inventory ingredients, stock levels, and wastage logs."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Restaurant daily operating expenses."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Staff attendance and shift logs."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only immutable audit trail for sensitive financial and permission actions."
+    },
+    "/printJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/PrintJob" },
+      "description": "Thermal printer 58mm/80mm KOT and receipt queue."
+    },
+    "/cashRegisters/{shiftId}": {
+      "schema": { "$ref": "#/entities/CashRegister" },
+      "description": "Counter cash register shift opening and closing records."
+    }
+  }
+}

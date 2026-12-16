@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dera Shanwari — Admin Console</title>
+  <meta name="description" content="Dera Shanwari Restaurant Admin Console — Orders, Payment Proofs, Tables, Menu, Riders, COD Settlement, Inventory, Staff, Reports & Printers." />
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/ops-terminal.css" />
+</head>
+<body class="ops-body">
+  <header class="ops-topbar">
+    <a href="/portal" class="ops-topbar-brand">
+      <span class="ops-brand-mark">DS</span>
+      <span>Dera Shanwari Admin</span>
+    </a>
+    <nav class="ops-topnav" aria-label="Ecosystem Navigation">
+      <a href="/admin" class="active">Admin</a>
+      <a href="/pos">POS</a>
+      <a href="/kds">KDS</a>
+      <a href="/rider">Rider</a>
+      <a href="/">Storefront</a>
+    </nav>
+    <div class="ops-topbar-actions">
+      <button type="button" id="btnLangToggle" class="ops-btn sm">اردو</button>
+      <button type="button" id="btnAdminAuth" class="ops-btn primary sm">Sign in with Google</button>
+    </div>
+  </header>
+
+  <div class="ops-shell">
+    <aside class="ops-sidebar" aria-label="Admin Sections">
+      <div class="ops-sidebar-group">Operations</div>
+      <button type="button" class="ops-nav-btn active" data-tab="overview">
+        <span data-i18n="overview">Overview</span>
+      </button>
+      <button type="button" class="ops-nav-btn" data-tab="orders">
+        <span data-i18n="orders">Orders</span>
+        <span id="navCountOrders" class="ops-nav-count">0</span>
+      </button>
+      <button type="button" class="ops-nav-btn" data-tab="payments">
+        <span data-i18n="payments">Payment Proofs</span>
+        <span id="navCountProofs" class="ops-nav-count">0</span>
+      </button>
+      <button type="button" class="ops-nav-btn" data-tab="tables">
+        <span data-i18n="tables">Tables</span>
+        <span id="navCountTables" class="ops-nav-count">0</span>
+      </button>
+      <button type="button" class="ops-nav-btn" data-tab="menu">
+        <span data-i18n="menu">Menu &amp; Deals</span>
+      </button>
+
+      <div class="ops-sidebar-group">Delivery &amp; Supply</div>
+      <button type="button" class="ops-nav-btn" data-tab="riders">
+        <span data-i18n="riders">Riders &amp; COD</span>
+        <span id="navCountCod" class="ops-nav-count">0</span>
+      </button>
+      <button type="button" class="ops-nav-btn" data-tab="inventory">
+        <span data-i18n="inventory">Inventory</span>
+        <span id="navCountLowStock" class="ops-nav-count">0</span>
+      </button>
+
+      <div class="ops-sidebar-group">Management</div>
+      <button type="button" class="ops-nav-btn" data-tab="staff">
+        <span data-i18n="staff">Staff &amp; Shifts</span>
+      </button>
+      <button type="button" class="ops-nav-btn" data-tab="finance">
+        <span data-i18n="finance">Expenses &amp; Reports</span>
+      </button>
+      <button type="button" class="ops-nav-btn" data-tab="settings">
+        <span data-i18n="settings">Printers &amp; Settings</span>
+      </button>
+    </aside>
+
+    <main class="ops-main">
+      <div id="adminAuthBanner" class="ops-auth-bar">
+        <div>
+          <strong id="adminAuthTitle">Connecting to Firebase...</strong>
+          <p id="adminAuthSub" class="ops-muted">Sign in with your Owner Google account to sync live orders, payments, and settings.</p>
+        </div>
+        <div id="adminAuthBannerActions" class="ops-inline-actions"></div>
+      </div>
+
+      <div id="adminTabMount" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

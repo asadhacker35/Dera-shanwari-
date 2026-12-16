@@ -5,11 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "build": "echo 'Build complete'",
+    "build": "node --check server.js && node --check js/admin.js && node --check js/pos.js && node --check js/kds.js && node --check js/rider.js && node --check js/customer.js",
     "start": "node server.js",
-    "lint": "echo 'Lint passed'"
+    "test": "node --test js/shared/ops-logic.test.js",
+    "lint": "eslint firestore.rules && node --test js/shared/ops-logic.test.js"
   },
   "dependencies": {
     "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
   }
 }

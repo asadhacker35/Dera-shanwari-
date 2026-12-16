@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dera Shanwari — Counter &amp; Waiter POS</title>
+  <meta name="description" content="Unified SwiftPOS terminal for Counter Cashiers and Waiters with role-based permissions, table management, offline queue, and thermal KOT/Receipt printing." />
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/ops-terminal.css" />
+</head>
+<body class="ops-body">
+  <header class="ops-topbar">
+    <a href="/portal" class="ops-topbar-brand">
+      <span class="ops-brand-mark">DS</span>
+      <span>SwiftPOS Terminal</span>
+    </a>
+    <nav class="ops-topnav" aria-label="Ecosystem Navigation">
+      <a href="/admin">Admin</a>
+      <a href="/pos" class="active">POS</a>
+      <a href="/kds">KDS</a>
+      <a href="/rider">Rider</a>
+      <a href="/">Storefront</a>
+    </nav>
+    <div class="ops-topbar-actions">
+      <button type="button" id="btnPosLang" class="ops-btn sm">اردو</button>
+      <button type="button" id="btnPosAuth" class="ops-btn primary sm">Sign in with Google</button>
+    </div>
+  </header>
+
+  <div class="pos-layout">
+    <!-- LEFT CATALOG & FLOOR PLAN WORKSPACE -->
+    <section class="pos-catalog" aria-label="POS Menu and Tables">
+      <div class="ops-toolbar-row" style="margin-bottom:14px;">
+        <div class="ops-seg" role="tablist" aria-label="POS Role Mode">
+          <button type="button" class="ops-seg-btn active" id="btnModeCounter" data-role-mode="counter">Counter Mode</button>
+          <button type="button" class="ops-seg-btn" id="btnModeWaiter" data-role-mode="waiter">Waiter Mode</button>
+        </div>
+
+        <div class="ops-seg" role="tablist" aria-label="POS Workspace View">
+          <button type="button" class="ops-seg-btn active" data-pos-view="menu">Menu</button>
+          <button type="button" class="ops-seg-btn" data-pos-view="tables">Tables</button>
+          <button type="button" class="ops-seg-btn" data-pos-view="open_orders">Open Orders</button>
+        </div>
+      </div>
+
+      <div id="posRoleNotice" class="ops-muted" style="margin-bottom:12px;"></div>
+      <div id="posLeftMount"></div>
+    </section>
+
+    <!-- RIGHT ORDER TICKET / BILLING PANEL -->
+    <aside class="pos-cart" aria-label="Current Order Ticket">
+      <div class="ops-toolbar-row">
+        <h2 style="font-size:16px;font-weight:800;">Current Order</h2>
+        <button type="button" id="btnClearCart" class="ops-btn ghost sm">Clear</button>
+      </div>
+
+      <div class="ops-seg" id="posOrderTypeSeg">
+        <button type="button" class="ops-seg-btn active" data-otype="dine_in">Dine-In</button>
+        <button type="button" class="ops-seg-btn" data-otype="takeaway">Takeaway</button>
+        <button type="button" class="ops-seg-btn" data-otype="delivery">Delivery</button>
+      </div>
+
+      <div id="posOrderMetaForm" style="display:flex;flex-direction:column;gap:8px;">
+        <div id="posTableRow">
+          <select id="posTableSelect" class="ops-select" aria-label="Select Dining Table"></select>
+        </div>
+        <div class="ops-form-grid" style="gap:8px;">
+          <input id="posCustName" class="ops-input" placeholder="Customer Name" aria-label="Customer Name" />
+          <input id="posCustPhone" class="ops-input mono" placeholder="03XX-XXXXXXX" aria-label="Customer Phone" />
+        </div>
+        <input id="posCustAddr" class="ops-input hidden" placeholder="Delivery Address" aria-label="Delivery Address" />
+        <div class="ops-form-grid" style="gap:8px;" id="posCounterControls">
+          <select id="posSourceSelect" class="ops-select" aria-label="Order Source">
+            <option value="counter_pos">Counter POS</option>
+            <option value="whatsapp">WhatsApp Order</option>
+            <option value="waiter_app">Waiter Order</option>
+          </select>
+          <select id="posPayMethod" class="ops-select" aria-label="Payment Method">
+            <option value="Cash">Cash</option>
+            <option value="JazzCash">JazzCash</option>
+            <option value="EasyPaisa">EasyPaisa</option>
+          </select>
+        </div>
+        <input id="posOrderNote" class="ops-input" placeholder="Kitchen note (e.g. less spicy, extra naan)" aria-label="Kitchen note" />
+      </div>
+
+      <div id="posCartItems" style="flex:1;overflow-y:auto;border-top:1px solid var(--ops-border);border-bottom:1px solid var(--ops-border);padding:8px 0;min-height:140px;"></div>
+
+      <div id="posCartTotals" style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;"></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btnSubmitPosOrder" class="ops-btn primary lg full">Send Order &amp; Print KOT</button>
+        <div class="ops-inline-actions" id="posPreviewActions">
+          <button type="button" id="btnPreviewKot" class="ops-btn sm" style="flex:1;">Preview KOT (80mm)</button>
+          <button type="button" id="btnPreviewReceipt" class="ops-btn sm" style="flex:1;">Preview Receipt</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="js/pos.js"></script>
+</body>
+</html>

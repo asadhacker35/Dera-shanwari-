@@ -23,6 +23,22 @@ app.get('/manifest.webmanifest', (req, res, next) => {
   next();
 });
 
+// Clean ecosystem application routes
+const APP_ROUTES = {
+  '/portal': 'portal.html',
+  '/admin': 'admin.html',
+  '/pos': 'pos.html',
+  '/kds': 'kds.html',
+  '/rider': 'rider.html'
+};
+
+for (const [route, file] of Object.entries(APP_ROUTES)) {
+  app.get([route, `${route}/`], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    res.sendFile(path.join(__dirname, file));
+  });
+}
+
 // Serve static assets from root directory
 app.use(express.static(__dirname, {
   setHeaders: (res, filePath) => {
@@ -36,13 +52,13 @@ app.use(express.static(__dirname, {
   }
 }));
 
-// SPA Fallback for client-side routing
+// SPA Fallback to Customer Storefront
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 const server = app.listen(PORT, HOST, () => {
-  console.log(`Dera Shanwari server running on http://${HOST}:${PORT}`);
+  console.log(`Dera Shanwari Ecosystem server running on http://${HOST}:${PORT}`);
 });
 
 process.on('SIGTERM', () => {

@@ -1,0 +1,569 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. GLOBAL DEFAULT-DENY SAFETY NET
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. REUSABLE PRIMITIVES & IDENTITY HELPERS
+    // =========================================================================
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidTrackingToken(token) {
+      return token is string && token.size() >= 24 && token.size() <= 128 && token.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+    function isOptionalNumber(data, field) {
+      return !(field in data) || data[field] == null || data[field] is number;
+    }
+    function isOptionalInt(data, field) {
+      return !(field in data) || data[field] == null || data[field] is int;
+    }
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // Owner/Admin check: verified owner email OR trusted /admins/{uid} doc
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'derashanwariresturantfastfood@gmail.com' ||
+        request.auth.token.email == 'derashanwarirestaurantfastfood@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Active approved staff lookup by UID in /staff/{uid}
+    function hasStaffRole(allowedRoles) {
+      return isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.approvalStatus == 'approved' &&
+        get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role in allowedRoles;
+    }
+
+    function isCounter() { return isAdmin() || hasStaffRole(['owner', 'admin', 'counter']); }
+    function isWaiter() { return isCounter() || hasStaffRole(['waiter']); }
+    function isKitchen() { return isCounter() || hasStaffRole(['kitchen']); }
+    function isRider() {
+      return isVerifiedEmail() && (
+        hasStaffRole(['rider']) ||
+        (exists(/databases/$(database)/documents/riders/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/riders/$(request.auth.uid)).data.approvalStatus == 'approved')
+      );
+    }
+    function isAnyStaff() {
+      return isAdmin() || hasStaffRole(['owner', 'admin', 'counter', 'waiter', 'kitchen', 'rider']);
+    }
+
+    // =========================================================================
+    // 3. VALIDATION BLUEPRINTS (Anti-Update-Gap)
+    // =========================================================================
+    function isValidMenuItem(data) {
+      return data.keys().hasAll(['name', 'categoryName', 'pricePkr', 'available']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 60 &&
+        data.pricePkr is int && data.pricePkr >= 0 && data.pricePkr <= 500000 &&
+        data.available is bool &&
+        isOptionalString(data, 'description', 500) &&
+        isOptionalString(data, 'imageUrl', 500) &&
+        isOptionalString(data, 'defaultVariantName', 40) &&
+        isOptionalString(data, 'kitchenStation', 40) &&
+        isOptionalBool(data, 'onlineVisible') &&
+        (!('variants' in data) || data.variants == null || (data.variants is list && data.variants.size() <= 12));
+    }
+
+    function isValidDailyDeal(data) {
+      return data.keys().hasAll(['title', 'dealPricePkr', 'isActive']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.dealPricePkr is int && data.dealPricePkr >= 0 && data.dealPricePkr <= 500000 &&
+        data.isActive is bool &&
+        isOptionalString(data, 'description', 500) &&
+        isOptionalString(data, 'imageUrl', 500) &&
+        isOptionalString(data, 'portionDetails', 200) &&
+        isOptionalInt(data, 'originalPricePkr') &&
+        isOptionalInt(data, 'displayOrder') &&
+        isOptionalBool(data, 'onlineAvailable');
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['name', 'defaultDeliveryFeePkr']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.defaultDeliveryFeePkr is int && data.defaultDeliveryFeePkr >= 0 && data.defaultDeliveryFeePkr <= 50000 &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'phoneDial', 30) &&
+        isOptionalString(data, 'whatsappIntl', 30) &&
+        isOptionalNumber(data, 'taxPercent') &&
+        isOptionalString(data, 'easypaisaNumber', 30) &&
+        isOptionalString(data, 'easypaisaTitle', 80) &&
+        isOptionalString(data, 'jazzcashNumber', 30) &&
+        isOptionalString(data, 'jazzcashTitle', 80);
+    }
+
+    function isValidTable(data) {
+      return data.keys().hasAll(['code', 'label', 'status', 'capacity']) &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 20 &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 40 &&
+        data.status in ['available', 'occupied', 'reserved', 'cleaning'] &&
+        data.capacity is int && data.capacity >= 1 && data.capacity <= 50 &&
+        isOptionalString(data, 'zone', 40) &&
+        isOptionalString(data, 'activeOrderId', 128) &&
+        isOptionalInt(data, 'guestCount') &&
+        isOptionalBool(data, 'isActive');
+    }
+
+    function isValidOrderBase(data) {
+      return data.keys().hasAll(['orderNumber', 'channel', 'orderType', 'status', 'paymentStatus', 'items', 'totalPkr', 'paidPkr', 'balancePkr']) &&
+        data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 32 &&
+        data.channel in ['customer_web', 'counter_pos', 'waiter_app', 'whatsapp'] &&
+        data.orderType in ['dine_in', 'takeaway', 'delivery'] &&
+        data.status in ['new', 'preparing', 'ready', 'dispatched', 'delivered', 'completed', 'cancelled'] &&
+        data.paymentStatus in ['unpaid', 'partial', 'paid', 'refunded'] &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 60 &&
+        data.totalPkr is int && data.totalPkr >= 0 && data.totalPkr <= 2000000 &&
+        data.paidPkr is int && data.paidPkr >= 0 && data.paidPkr <= 2000000 &&
+        data.balancePkr is int && data.balancePkr >= 0 && data.balancePkr <= 2000000 &&
+        isOptionalString(data, 'customerName', 100) &&
+        isOptionalString(data, 'customerPhone', 30) &&
+        isOptionalString(data, 'deliveryAddress', 400) &&
+        isOptionalString(data, 'paymentMethod', 40) &&
+        isOptionalString(data, 'transactionId', 100) &&
+        isOptionalString(data, 'paymentProofPath', 300) &&
+        isOptionalString(data, 'paymentProofDataUrl', 190000) &&
+        isOptionalString(data, 'note', 500) &&
+        isOptionalString(data, 'tableId', 64) &&
+        isOptionalString(data, 'tableLabel', 40) &&
+        isOptionalString(data, 'riderId', 128) &&
+        isOptionalString(data, 'riderName', 100) &&
+        isOptionalString(data, 'trackingToken', 128) &&
+        isOptionalString(data, 'idempotencyKey', 128);
+    }
+
+    function isValidPublicTracking(data) {
+      return data.keys().hasAll(['trackingToken', 'orderId', 'orderNumber', 'status', 'totalPkr']) &&
+        isValidTrackingToken(data.trackingToken) &&
+        data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+        data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 32 &&
+        data.status in ['new', 'preparing', 'ready', 'dispatched', 'delivered', 'completed', 'cancelled'] &&
+        data.totalPkr is int && data.totalPkr >= 0 && data.totalPkr <= 2000000 &&
+        (!('items' in data) || (data.items is list && data.items.size() <= 60));
+    }
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['role', 'accountStatus']) &&
+        data.role in ['customer', 'owner', 'admin', 'counter', 'waiter', 'kitchen', 'rider'] &&
+        data.accountStatus in ['active', 'approved', 'pending', 'suspended', 'blocked', 'deleted'] &&
+        isOptionalString(data, 'displayName', 100) &&
+        isOptionalString(data, 'email', 160) &&
+        isOptionalString(data, 'phone', 30);
+    }
+
+    function isValidCustomerProfile(data) {
+      return isOptionalString(data, 'displayName', 100) &&
+        isOptionalString(data, 'email', 160) &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'phoneKey', 30) &&
+        isOptionalString(data, 'defaultAddress', 400) &&
+        isOptionalString(data, 'photoUrl', 500);
+    }
+
+    function isValidCustomerAddress(data) {
+      return data.keys().hasAll(['uid', 'label', 'addressLine']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 40 &&
+        data.addressLine is string && data.addressLine.size() >= 2 && data.addressLine.size() <= 400 &&
+        isOptionalString(data, 'landmark', 160) &&
+        isOptionalBool(data, 'isDefault');
+    }
+
+    function isValidLocationSession(data) {
+      return data.keys().hasAll(['uid', 'active']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.active is bool &&
+        isOptionalNumber(data, 'lat') &&
+        isOptionalNumber(data, 'lng');
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['orderId', 'rating']) &&
+        data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        isOptionalString(data, 'comment', 600) &&
+        isOptionalString(data, 'customerName', 100);
+    }
+
+    function isValidStaffMember(data) {
+      return data.keys().hasAll(['name', 'role', 'approvalStatus']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.role in ['owner', 'admin', 'counter', 'waiter', 'kitchen', 'rider'] &&
+        data.approvalStatus in ['approved', 'pending', 'suspended', 'rejected'] &&
+        isOptionalString(data, 'email', 160) &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'shift', 40) &&
+        isOptionalInt(data, 'salaryPkr');
+    }
+
+    function isValidRider(data) {
+      return data.keys().hasAll(['name', 'approvalStatus', 'isOnline']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.approvalStatus in ['approved', 'pending', 'suspended', 'rejected'] &&
+        data.isOnline is bool &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'bike', 60) &&
+        isOptionalString(data, 'dutyStatus', 32) &&
+        isOptionalNumber(data, 'lastLat') &&
+        isOptionalNumber(data, 'lastLng');
+    }
+
+    function isValidAssignment(data) {
+      return data.keys().hasAll(['orderId', 'riderId', 'status', 'cashDuePkr', 'cashHandoverStatus']) &&
+        data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+        data.riderId is string && data.riderId.size() >= 1 && data.riderId.size() <= 128 &&
+        data.status in ['assigned', 'accepted', 'arrived_at_pickup', 'picked_up', 'on_the_way', 'delivered', 'failed', 'cancelled'] &&
+        data.cashDuePkr is int && data.cashDuePkr >= 0 && data.cashDuePkr <= 2000000 &&
+        data.cashHandoverStatus in ['not_applicable', 'with_rider', 'submitted_by_rider', 'received_by_counter', 'discrepancy'] &&
+        isOptionalInt(data, 'cashCollectedPkr') &&
+        isOptionalInt(data, 'counterReceivedPkr') &&
+        isOptionalInt(data, 'discrepancyPkr') &&
+        isOptionalString(data, 'failureReason', 300) &&
+        isOptionalString(data, 'notes', 500);
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll(['name', 'unit', 'stockQty', 'minThreshold']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 20 &&
+        data.stockQty is number && data.stockQty >= 0 &&
+        data.minThreshold is number && data.minThreshold >= 0 &&
+        isOptionalString(data, 'category', 60) &&
+        isOptionalInt(data, 'unitCostPkr') &&
+        isOptionalNumber(data, 'wastageQty');
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['title', 'category', 'amountPkr', 'recordedByUid']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.amountPkr is int && data.amountPkr >= 0 && data.amountPkr <= 5000000 &&
+        data.recordedByUid is string && data.recordedByUid.size() >= 1 && data.recordedByUid.size() <= 128 &&
+        isOptionalString(data, 'note', 400);
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['staffId', 'staffName', 'dateKey', 'status']) &&
+        data.staffId is string && data.staffId.size() >= 1 && data.staffId.size() <= 128 &&
+        data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 100 &&
+        data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 &&
+        data.status in ['present', 'absent', 'half_day', 'leave'] &&
+        isOptionalString(data, 'role', 32);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actionType', 'actorUid', 'summary', 'immutable']) &&
+        data.actionType is string && data.actionType.size() >= 2 && data.actionType.size() <= 60 &&
+        data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+        data.immutable == true;
+    }
+
+    function isValidPrintJob(data) {
+      return data.keys().hasAll(['jobType', 'profileWidth', 'status', 'payloadText']) &&
+        data.jobType in ['kot', 'receipt', 'settlement'] &&
+        data.profileWidth in ['58mm', '80mm'] &&
+        data.status in ['queued', 'printed', 'failed'] &&
+        data.payloadText is string && data.payloadText.size() >= 1 && data.payloadText.size() <= 8000;
+    }
+
+    function isValidCashRegister(data) {
+      return data.keys().hasAll(['dateKey', 'openingCashPkr', 'status']) &&
+        data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 &&
+        data.openingCashPkr is int && data.openingCashPkr >= 0 && data.openingCashPkr <= 10000000 &&
+        data.status in ['open', 'closed'] &&
+        isOptionalInt(data, 'closingCashPkr');
+    }
+
+    // =========================================================================
+    // 4. PUBLIC CATALOG, DEALS, SETTINGS & FLOOR PLAN
+    // =========================================================================
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+    }
+
+    match /menuItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isValidId(itemId) && isValidMenuItem(incoming()) && isAdmin();
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /dailyDeals/{dealId} {
+      allow get: if isValidId(dealId);
+      allow list: if true;
+      allow create, update: if isValidId(dealId) && isValidDailyDeal(incoming()) && isCounter();
+      allow delete: if isValidId(dealId) && isAdmin();
+    }
+
+    match /restaurantSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && isValidSettings(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    match /tables/{tableId} {
+      allow get: if isValidId(tableId);
+      allow list: if true;
+      allow create: if isValidId(tableId) && isValidTable(incoming()) && isAdmin();
+      allow update: if isValidId(tableId) && isValidTable(incoming()) && (
+        // Tier 1: Admin or Counter can update all table fields (including releasing to available)
+        isCounter() ||
+        // Tier 2: Waiter or Dine-In QR customer order can ONLY transition table to occupied
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'activeOrderId', 'guestCount', 'occupiedAt', 'updatedAt', 'version']) &&
+          incoming().status == 'occupied'
+        )
+      );
+      allow delete: if isValidId(tableId) && isAdmin();
+    }
+
+    // =========================================================================
+    // 5. ORDERS & TOKEN-GATED PUBLIC TRACKING
+    // =========================================================================
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        isCounter() || isWaiter() || isKitchen() ||
+        (isRider() && existing().riderId == request.auth.uid) ||
+        (isSignedIn() && existing().createdByUid == request.auth.uid)
+      );
+      allow list: if isCounter() || isWaiter() || isKitchen() ||
+        (isRider() && resource.data.riderId == request.auth.uid) ||
+        (isSignedIn() && resource.data.createdByUid == request.auth.uid);
+
+      allow create: if isValidId(orderId) && isValidOrderBase(incoming()) && (
+        // Counter / Admin / Waiter creating POS/Waiter/WhatsApp orders
+        (isWaiter() && incoming().createdByUid == request.auth.uid) ||
+        // Customer Website order: STRICTLY unpaid, status 'new', paidPkr == 0, never pre-verified
+        (
+          incoming().channel == 'customer_web' &&
+          incoming().status == 'new' &&
+          incoming().paymentStatus == 'unpaid' &&
+          incoming().paidPkr == 0 &&
+          incoming().balancePkr == incoming().totalPkr &&
+          (!('paymentVerificationStatus' in incoming()) || incoming().paymentVerificationStatus in ['not_required', 'pending_review']) &&
+          (!('cashHandoverStatus' in incoming()) || incoming().cashHandoverStatus == 'not_applicable') &&
+          (!('createdByUid' in incoming()) || incoming().createdByUid == '' || (isSignedIn() && incoming().createdByUid == request.auth.uid))
+        )
+      );
+
+      allow update: if isValidId(orderId) && isValidOrderBase(incoming()) && (
+        // Tier 1: Admin override (can fix even terminal states)
+        isAdmin() ||
+        // Non-admin cannot modify terminal orders
+        (!(existing().status in ['completed', 'cancelled']) && (
+          // Counter full operational management (payment verification, dispatch, settlement)
+          isCounter() ||
+          // Kitchen Display System: cooking status transitions only
+          (isKitchen() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acceptedAt', 'readyAt', 'updatedAt', 'updatedByUid', 'version']) &&
+            incoming().status in ['preparing', 'ready']) ||
+          // Waiter: add items / notes to open order only (cannot settle payment)
+          (isWaiter() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['items', 'subtotalPkr', 'totalPkr', 'balancePkr', 'note', 'updatedAt', 'updatedByUid', 'version']) &&
+            incoming().paymentStatus == existing().paymentStatus &&
+            incoming().paidPkr == existing().paidPkr) ||
+          // Assigned Rider: dispatch/delivery status & GPS only
+          (isRider() &&
+            existing().riderId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dispatchedAt', 'deliveredAt', 'riderLat', 'riderLng', 'cashHandoverStatus', 'updatedAt', 'updatedByUid', 'version']) &&
+            incoming().status in ['dispatched', 'delivered'] &&
+            incoming().cashHandoverStatus != 'received_by_counter')
+        ))
+      );
+
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /publicOrderTracking/{trackingToken} {
+      // High-entropy token-gated single-doc read; collection listing strictly forbidden
+      allow get: if isValidTrackingToken(trackingToken);
+      allow list: if false;
+      allow create: if isValidTrackingToken(trackingToken) && isValidPublicTracking(incoming()) && (
+        isWaiter() ||
+        (incoming().status == 'new' && (!('paymentStatus' in incoming()) || incoming().paymentStatus == 'unpaid'))
+      );
+      allow update: if isValidTrackingToken(trackingToken) && isValidPublicTracking(incoming()) && (
+        isCounter() || isKitchen() || isRider()
+      );
+      allow delete: if isValidTrackingToken(trackingToken) && isAdmin();
+    }
+
+    // =========================================================================
+    // 6. PII-ISOLATED USER, CUSTOMER, ADDRESS & LIVE LOCATION COLLECTIONS
+    // =========================================================================
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isValidUserAccount(incoming()) && (
+        isAdmin() ||
+        (isOwner(uid) && incoming().role == 'customer' && incoming().accountStatus == 'active')
+      );
+      allow update: if isValidId(uid) && isValidUserAccount(incoming()) && (
+        isAdmin() ||
+        (isOwner(uid) &&
+          incoming().role == existing().role &&
+          incoming().accountStatus in [existing().accountStatus, 'deleted'] &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'phoneKey', 'photoUrl', 'defaultAddress', 'lastLat', 'lastLng', 'lastLocationAt', 'liveLocationEnabled', 'accountStatus', 'updatedAt', 'lastActivityAt']))
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /customers/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isCounter());
+      allow list: if isCounter();
+      allow create, update: if isValidId(uid) && isValidCustomerProfile(incoming()) && (isOwner(uid) || isCounter());
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /customerAddresses/{addressId} {
+      allow get: if isValidId(addressId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(addressId) && isValidCustomerAddress(incoming()) && isSignedIn() && incoming().uid == request.auth.uid;
+      allow update: if isValidId(addressId) && isValidCustomerAddress(incoming()) && isSignedIn() && existing().uid == request.auth.uid && incoming().uid == existing().uid;
+      allow delete: if isValidId(addressId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+    }
+
+    match /locationSharingSessions/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isCounter() || (isRider() && existing().riderId == request.auth.uid));
+      allow list: if isCounter();
+      allow create, update: if isValidId(uid) && isValidLocationSession(incoming()) && (isOwner(uid) && incoming().uid == request.auth.uid);
+      allow delete: if isValidId(uid) && (isOwner(uid) || isAdmin());
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if isCounter();
+      allow create: if isValidId(reviewId) && isValidReview(incoming());
+      allow update, delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    // =========================================================================
+    // 7. RBAC, STAFF, RIDERS & DELIVERY ASSIGNMENTS
+    // =========================================================================
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /staff/{staffId} {
+      allow get: if isValidId(staffId) && (isOwner(staffId) || isCounter());
+      allow list: if isCounter();
+      allow create, update, delete: if isValidId(staffId) && isValidStaffMember(incoming()) && isAdmin();
+    }
+
+    match /riders/{riderId} {
+      allow get: if isValidId(riderId) && (isOwner(riderId) || isCounter());
+      allow list: if isCounter();
+      allow create: if isValidId(riderId) && isValidRider(incoming()) && (
+        isAdmin() ||
+        (isOwner(riderId) && incoming().approvalStatus == 'pending')
+      );
+      allow update: if isValidId(riderId) && isValidRider(incoming()) && (
+        isAdmin() ||
+        (isOwner(riderId) &&
+          incoming().approvalStatus == existing().approvalStatus &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['isOnline', 'dutyStatus', 'lastLat', 'lastLng', 'lastLocationAt', 'lastSeenAt', 'bike', 'phone', 'updatedAt']))
+      );
+      allow delete: if isValidId(riderId) && isAdmin();
+    }
+
+    match /deliveryAssignments/{assignmentId} {
+      allow get: if isValidId(assignmentId) && (isCounter() || (isRider() && existing().riderId == request.auth.uid));
+      allow list: if isCounter() || (isRider() && resource.data.riderId == request.auth.uid);
+      allow create: if isValidId(assignmentId) && isValidAssignment(incoming()) && isCounter();
+      allow update: if isValidId(assignmentId) && isValidAssignment(incoming()) && (
+        isAdmin() ||
+        // Counter verifies COD handover and cannot bypass validation
+        isCounter() ||
+        // Assigned rider can update delivery progress and submit COD cash (NEVER received_by_counter)
+        (isRider() &&
+          existing().riderId == request.auth.uid &&
+          incoming().riderId == existing().riderId &&
+          incoming().orderId == existing().orderId &&
+          incoming().cashDuePkr == existing().cashDuePkr &&
+          incoming().cashHandoverStatus in ['not_applicable', 'with_rider', 'submitted_by_rider'] &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'acceptedAt', 'arrivedAtPickupAt', 'pickedUpAt', 'onTheWayAt',
+            'deliveredAt', 'failedAt', 'submittedAt', 'cashCollectedPkr', 'paymentCollected',
+            'paymentNotCollectedReason', 'failureReason', 'cashHandoverStatus',
+            'riderLat', 'riderLng', 'lastLocationAt', 'notes', 'updatedAt', 'version'
+          ]))
+      );
+      allow delete: if isValidId(assignmentId) && isAdmin();
+    }
+
+    // =========================================================================
+    // 8. OPERATIONS: INVENTORY, EXPENSES, ATTENDANCE, AUDIT LOGS, PRINT, CASH
+    // =========================================================================
+    match /inventory/{itemId} {
+      allow get: if isValidId(itemId) && isAnyStaff();
+      allow list: if isAnyStaff();
+      allow create, update: if isValidId(itemId) && isValidInventoryItem(incoming()) && isCounter();
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /expenses/{expenseId} {
+      allow get: if isValidId(expenseId) && isCounter();
+      allow list: if isCounter();
+      allow create: if isValidId(expenseId) && isValidExpense(incoming()) && isCounter() && incoming().recordedByUid == request.auth.uid;
+      allow update: if isValidId(expenseId) && isValidExpense(incoming()) && isAdmin();
+      allow delete: if isValidId(expenseId) && isAdmin();
+    }
+
+    match /attendance/{recordId} {
+      allow get: if isValidId(recordId) && (isCounter() || (isSignedIn() && existing().staffId == request.auth.uid));
+      allow list: if isCounter() || (isSignedIn() && resource.data.staffId == request.auth.uid);
+      allow create, update: if isValidId(recordId) && isValidAttendance(incoming()) && isCounter();
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isValidAuditLog(incoming()) && isAnyStaff() && incoming().actorUid == request.auth.uid;
+      // Immutable append-only audit trail
+      allow update, delete: if false;
+    }
+
+    match /printJobs/{jobId} {
+      allow get: if isValidId(jobId) && isAnyStaff();
+      allow list: if isAnyStaff();
+      allow create: if isValidId(jobId) && isValidPrintJob(incoming()) && isAnyStaff();
+      allow update: if isValidId(jobId) && isValidPrintJob(incoming()) && isAnyStaff() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'retryCount', 'lastError', 'printedAt', 'updatedAt']);
+      allow delete: if isValidId(jobId) && isAdmin();
+    }
+
+    match /cashRegisters/{shiftId} {
+      allow get: if isValidId(shiftId) && isCounter();
+      allow list: if isCounter();
+      allow create, update: if isValidId(shiftId) && isValidCashRegister(incoming()) && isCounter();
+      allow delete: if isValidId(shiftId) && isAdmin();
+    }
+  }
+}

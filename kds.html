@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-ops-theme="kds-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dera Shanwari — Kitchen Display System (KDS)</title>
+  <meta name="description" content="High-contrast dark Kitchen Display System with live order tickets, station filters, SLA timers, and KOT reprinting." />
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/ops-terminal.css" />
+</head>
+<body class="ops-body">
+  <header class="ops-topbar">
+    <a href="/portal" class="ops-topbar-brand">
+      <span class="ops-brand-mark">KDS</span>
+      <span>Kitchen Display</span>
+    </a>
+    <nav class="ops-topnav" aria-label="Ecosystem Navigation">
+      <a href="/admin">Admin</a>
+      <a href="/pos">POS</a>
+      <a href="/kds" class="active">KDS</a>
+      <a href="/rider">Rider</a>
+      <a href="/">Storefront</a>
+    </nav>
+    <div class="ops-topbar-actions">
+      <button type="button" id="btnKdsSound" class="ops-btn sm">Sound: ON</button>
+      <button type="button" id="btnKdsLang" class="ops-btn sm">اردو</button>
+      <button type="button" id="btnKdsAuth" class="ops-btn primary sm">Sign in</button>
+    </div>
+  </header>
+
+  <main>
+    <div style="padding:14px 20px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <div id="kdsStationFilters" class="ops-seg" role="tablist" aria-label="Kitchen Stations"></div>
+      <div id="kdsSummaryText" class="ops-muted mono">0 active tickets</div>
+    </div>
+
+    <div id="kdsBoard" class="kds-grid" aria-live="polite"></div>
+  </main>
+
+  <script type="module" src="js/kds.js"></script>
+</body>
+</html>

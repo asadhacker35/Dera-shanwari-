@@ -1,13 +1,13 @@
 /* =========================================================
    DERA SHANWARI — SHARED FIREBASE CONFIGURATION & ENV GUARD
-   - Preserves exact production Firebase project & named DB
+   - Loads provisioned firebase-applet-config.json dynamically
    - Supports isolated local Emulator / Staging override for tests
-   - Never mutates production when emulator/staging mode is active
+   - Preserves canonical IMG_BASE and owner email allowlist
    ========================================================= */
 
 export const PRODUCTION_FIREBASE_CONFIG = Object.freeze({
   projectId: 'gen-lang-client-0720723059',
-  appId: '1:1062585678016:web:0287b16466c046ec4a1525',
+  appId: '1:1062585678016:web:7399103cf40658114a1525',
   apiKey: 'AIzaSyA-iOJ7Sx0pENh5EKh3gPSYEnibjIGVdnA',
   authDomain: 'gen-lang-client-0720723059.firebaseapp.com',
   storageBucket: 'gen-lang-client-0720723059.firebasestorage.app',
@@ -15,19 +15,43 @@ export const PRODUCTION_FIREBASE_CONFIG = Object.freeze({
 });
 
 export const PRODUCTION_FIRESTORE_DB_ID =
-  'ai-studio-android-derashan-98dceec4-93fc-4e01-84ca-3f9b56493693';
+  'ai-studio-derashanwari-5223801c-0e4b-422b-b4e4-ebc5058c5293';
+
+export const OWNER_ADMIN_EMAILS = Object.freeze([
+  'derashanwariresturantfastfood@gmail.com',
+  'derashanwarirestaurantfastfood@gmail.com'
+]);
 
 export const IMG_BASE =
   'https://botline-media.s3.ap-southeast-1.amazonaws.com/13f22484-af5c-4bed-bb19-f452fd39b8c9/inventory/';
 
 export const DEFAULT_CUSTOMER_WEBSITE_URL = 'https://derashanwariss.cc.cd/';
 
+let cachedAppletConfig = null;
+
 /**
- * Resolves runtime environment (production vs staging vs local emulator).
- * Staging or emulator is activated ONLY via explicit window.__DERA_ENV__
- * or URL query ?env=emulator / ?env=staging. Production remains untouched.
+ * Fetches /firebase-applet-config.json at runtime so all ecosystem apps
+ * stay synchronized with the provisioned Firebase project and database ID.
  */
-export function resolveFirebaseRuntime() {
+export async function loadAppletFirebaseConfig() {
+  if (cachedAppletConfig) return cachedAppletConfig;
+  if (typeof fetch !== 'function') return null;
+  try {
+    const res = await fetch('/firebase-applet-config.json', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json && json.projectId && json.apiKey) {
+      cachedAppletConfig = json;
+      return json;
+    }
+  } catch (_) {}
+  return null;
+}
+
+/**
+ * Resolves runtime environment (provisioned production vs staging vs emulator).
+ */
+export function resolveFirebaseRuntime(appletConfig = null) {
   const g = typeof globalThis !== 'undefined' ? globalThis : {};
   const override = g.__DERA_ENV__ || null;
 
@@ -72,10 +96,24 @@ export function resolveFirebaseRuntime() {
     };
   }
 
+  const cfg = appletConfig || cachedAppletConfig;
+  const resolvedConfig = cfg
+    ? {
+        projectId: cfg.projectId,
+        appId: cfg.appId,
+        apiKey: cfg.apiKey,
+        authDomain: cfg.authDomain,
+        storageBucket: cfg.storageBucket,
+        messagingSenderId: cfg.messagingSenderId
+      }
+    : PRODUCTION_FIREBASE_CONFIG;
+
+  const resolvedDbId = (cfg && cfg.firestoreDatabaseId) || PRODUCTION_FIRESTORE_DB_ID;
+
   return {
     mode: 'production',
-    config: PRODUCTION_FIREBASE_CONFIG,
-    databaseId: PRODUCTION_FIRESTORE_DB_ID,
+    config: resolvedConfig,
+    databaseId: resolvedDbId,
     useEmulator: false,
     appCheckSiteKey: (override && override.appCheckSiteKey) || '',
     functionsBaseUrl: (override && override.functionsBaseUrl) || ''
