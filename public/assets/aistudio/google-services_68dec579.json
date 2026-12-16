@@ -1,0 +1,220 @@
+{
+  "project_info": {
+    "project_number": "1062585678016",
+    "firebase_url": "https://gen-lang-client-0720723059-default-rtdb.firebaseio.com",
+    "project_id": "gen-lang-client-0720723059",
+    "storage_bucket": "gen-lang-client-0720723059.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062585678016:android:9f1c54b2eed654424a1525",
+        "android_client_info": {
+          "package_name": "com.aistudio.derashanwari.xyzkw"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1062585678016-o8i5sea1ie0jfeo8pi7omchb3uuik875.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.derashanwari.xyzkw",
+            "certificate_hash": "6f3c51e30316695b72463e71d6e91dfd79b4cede"
+          }
+        },
+        {
+          "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfR6_HiAOiH-gPRo37zmS_d0ZwBi63-CU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062585678016:android:824fd8e3cb1df3634a1525",
+        "android_client_info": {
+          "package_name": "com.aistudio.shanwariadmin.xkqrpz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1062585678016-5hmps9rnnfabog98bvu310qic6je969t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.shanwariadmin.xkqrpz",
+            "certificate_hash": "22fec67a58149931d5f1d6383600c6380689e9b1"
+          }
+        },
+        {
+          "client_id": "1062585678016-sclumfqeti7poke4aq2lkalgeqfj279i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.shanwariadmin.xkqrpz",
+            "certificate_hash": "f3f0c13543c70770415ef1096b5cf643fc40d213"
+          }
+        },
+        {
+          "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfR6_HiAOiH-gPRo37zmS_d0ZwBi63-CU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062585678016:android:a330b61dd74fb2374a1525",
+        "android_client_info": {
+          "package_name": "com.shanwari.admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1062585678016-22r8niltsebheobool08fem28ep92pnn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shanwari.admin",
+            "certificate_hash": "f3f0c13543c70770415ef1096b5cf643fc40d213"
+          }
+        },
+        {
+          "client_id": "1062585678016-gmjaveju03q23ja2k26fuhk4mhapj9tm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shanwari.admin",
+            "certificate_hash": "ea2b7108f3ca9cd0d1e9276970f5f002af6254f6"
+          }
+        },
+        {
+          "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfR6_HiAOiH-gPRo37zmS_d0ZwBi63-CU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062585678016:android:7de6405131e483164a1525",
+        "android_client_info": {
+          "package_name": "com.shanwari.rider"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1062585678016-d3dgh4nptqh7v00go7dik66c6lmjjgv5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shanwari.rider",
+            "certificate_hash": "f3f0c13543c70770415ef1096b5cf643fc40d213"
+          }
+        },
+        {
+          "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfR6_HiAOiH-gPRo37zmS_d0ZwBi63-CU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062585678016:android:ab6dcda4cf2432424a1525",
+        "android_client_info": {
+          "package_name": "com.shanwari.user"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1062585678016-e7gf1ptblhfin0mha5k6bt4ine036bl7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shanwari.user",
+            "certificate_hash": "f3f0c13543c70770415ef1096b5cf643fc40d213"
+          }
+        },
+        {
+          "client_id": "1062585678016-vbjklf4dtvvg550097v6arqd7knp5vis.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shanwari.user",
+            "certificate_hash": "ea2b7108f3ca9cd0d1e9276970f5f002af6254f6"
+          }
+        },
+        {
+          "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfR6_HiAOiH-gPRo37zmS_d0ZwBi63-CU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1062585678016-avs4bdtvu58q64rqnbor32jhaa3f8p3e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

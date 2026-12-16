@@ -1,0 +1,8 @@
+{
+  "name": "Dera Shanwari",
+  "description": "Authentic Peshawari Karahi, Bar B Q & Pizza customer ordering app with dine-in, takeaway, and delivery.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
