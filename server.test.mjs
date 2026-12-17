@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import http from 'node:http';
 import { createApp, hasFileExtension, isBlockedPath } from './server.js';
 
@@ -27,6 +29,28 @@ test('hasFileExtension distinguishes static assets from SPA routes', () => {
   assert.equal(hasFileExtension('/track'), false);
   assert.equal(hasFileExtension('/menu'), false);
   assert.equal(hasFileExtension('/'), false);
+});
+
+test('customer bundle normalizes Firestore timestamps before localeCompare and matches sw.js revision', () => {
+  const bundle = fs.readFileSync(new URL('./js/customer.js', import.meta.url), 'utf8');
+  const sw = fs.readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
+
+  assert.equal(
+    bundle.includes('e.docs.map(e=>({id:e.id,...e.data()})).sort((e,t)=>(t.createdAt||``).localeCompare(e.createdAt||``))'),
+    false,
+    'reviews snapshot listener must normalize createdAt before localeCompare',
+  );
+  assert.equal(
+    bundle.includes('e.docs.map(e=>({id:e.id,...e.data()})).sort((e,t)=>(t.assignedAt||t.updatedAt||``).localeCompare(e.assignedAt||e.updatedAt||``))'),
+    false,
+    'riderAssignments snapshot listener must normalize assignedAt/updatedAt before localeCompare',
+  );
+  assert.equal(bundle.includes('function _toIso(e){return Tn(e)}'), true);
+
+  const actualMd5 = crypto.createHash('md5').update(bundle).digest('hex');
+  const swMatch = sw.match(/"url":\s*"js\/customer\.js",\s*"revision":\s*"([a-f0-9]+)"/);
+  assert.ok(swMatch, 'sw.js should list a precache revision for js/customer.js');
+  assert.equal(swMatch[1], actualMd5);
 });
 
 test('Express server serves customer storefront, static assets, SPA routes, and blocks private files', async () => {
