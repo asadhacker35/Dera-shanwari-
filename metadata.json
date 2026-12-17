@@ -1,8 +1,5 @@
 {
-  "name": "Dera Shanwari",
-  "description": "Authentic Peshawari Karahi, Bar B Q & Pizza customer ordering app with dine-in, takeaway, and delivery.",
-  "permissions": [],
-  "capabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "name": "Dera Shanwari — Order Online",
+  "description": "Customer online ordering, QR dine-in, takeaway, GPS delivery, and live order tracking storefront for Dera Shanwari Restaurant & Fast Food.",
+  "requestFramePermissions": []
 }

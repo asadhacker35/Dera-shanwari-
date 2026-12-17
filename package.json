@@ -1,20 +1,16 @@
 {
-  "name": "dera-shanwari",
+  "name": "dera-shanwari-customer",
   "version": "1.0.0",
-  "description": "Authentic Peshawari Karahi, Bar B Q & Pizza customer ordering app with dine-in, takeaway, and delivery.",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "build": "node --check server.js && node --check js/admin.js && node --check js/pos.js && node --check js/kds.js && node --check js/rider.js && node --check js/customer.js",
     "start": "node server.js",
-    "test": "node --test js/shared/ops-logic.test.js",
-    "lint": "eslint firestore.rules && node --test js/shared/ops-logic.test.js"
+    "build": "node -e \"import('node:fs').then(fs => { for (const f of ['index.html', 'js/customer.js', 'css/styles.css', 'server.js', 'CNAME']) { if (!fs.existsSync(f)) throw new Error('Missing required asset: ' + f); } console.log('Build check passed: customer static bundle ready.'); })\"",
+    "lint": "node --check server.js && node --check server.test.mjs && node --check js/customer.js && node --check sw.js",
+    "test": "node --test server.test.mjs"
   },
   "dependencies": {
-    "express": "^4.21.2"
-  },
-  "devDependencies": {
-    "@firebase/eslint-plugin-security-rules": "^0.0.2",
-    "eslint": "^10.17.0"
+    "express": "^5.3.0"
   }
 }
