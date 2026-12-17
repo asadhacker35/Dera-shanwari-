@@ -115,7 +115,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
   },
   {
     "url": "js/customer.js",
-    "revision": "b6f1a621f4bf21943f5ccdf58d739232"
+    "revision": "50c9380f56d4789888d97dcee497d4d5"
   },
   {
     "url": "css/styles.css",
