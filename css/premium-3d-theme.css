@@ -1,0 +1,549 @@
+/* Dera Shanwari Ecosystem — Premium Rounded & Tactile 3D UI Upgrade
+ * Unlayered stylesheet loaded after Tailwind v4 (styles.css) so enhanced radii,
+ * app-specific luxury surfaces, frosted glass bars, recessed inputs, and 3D push buttons
+ * apply consistently across Customer, Admin, and Rider apps in light and dark modes.
+ */
+
+/* ============================================================================
+ * 1. App-Specific Luxury Palette & Atmospheric Canvas Tokens
+ * ============================================================================ */
+
+html {
+  scroll-behavior: smooth;
+  --dera-accent: #DC2626;
+  --dera-accent-secondary: #D97706;
+  --dera-ring-glow: rgba(220, 38, 38, 0.22);
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(220, 38, 38, 0.08), transparent 45%),
+    radial-gradient(circle at top left, rgba(245, 158, 11, 0.10), transparent 42%),
+    linear-gradient(180deg, #FFFBF5 0%, #F7F1E9 100%);
+  --dera-glass-bg: rgba(255, 251, 245, 0.84);
+  --dera-glass-border: rgba(217, 119, 6, 0.16);
+}
+
+html[data-dera-app="customer"] {
+  --dera-accent: #DC2626;
+  --dera-accent-secondary: #D97706;
+  --dera-ring-glow: rgba(220, 38, 38, 0.24);
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(220, 38, 38, 0.08), transparent 45%),
+    radial-gradient(circle at top left, rgba(245, 158, 11, 0.10), transparent 42%),
+    linear-gradient(180deg, #FFFBF5 0%, #F7F1E9 100%);
+  --dera-glass-bg: rgba(255, 250, 243, 0.85);
+  --dera-glass-border: rgba(220, 38, 38, 0.12);
+}
+
+html[data-dera-app="admin"] {
+  --dera-accent: #2563EB;
+  --dera-accent-secondary: #DC2626;
+  --dera-ring-glow: rgba(37, 99, 235, 0.24);
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(37, 99, 235, 0.09), transparent 46%),
+    radial-gradient(circle at top left, rgba(220, 38, 38, 0.06), transparent 40%),
+    linear-gradient(180deg, #F4F7FC 0%, #EAEFF7 100%);
+  --dera-glass-bg: rgba(244, 247, 252, 0.86);
+  --dera-glass-border: rgba(37, 99, 235, 0.14);
+}
+
+html[data-dera-app="rider"] {
+  --dera-accent: #059669;
+  --dera-accent-secondary: #D97706;
+  --dera-ring-glow: rgba(5, 150, 105, 0.24);
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(5, 150, 105, 0.10), transparent 46%),
+    radial-gradient(circle at top left, rgba(217, 119, 6, 0.08), transparent 40%),
+    linear-gradient(180deg, #F1FAF5 0%, #E6F4EC 100%);
+  --dera-glass-bg: rgba(241, 250, 245, 0.86);
+  --dera-glass-border: rgba(5, 150, 105, 0.14);
+}
+
+/* Dark Mode Atmospheric Tokens */
+html.dark,
+html[data-theme="dark"] {
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(220, 38, 38, 0.12), transparent 44%),
+    radial-gradient(circle at top left, rgba(217, 119, 6, 0.10), transparent 40%),
+    linear-gradient(180deg, #090D16 0%, #0E1525 100%);
+  --dera-glass-bg: rgba(11, 17, 32, 0.82);
+  --dera-glass-border: rgba(255, 255, 255, 0.09);
+}
+
+html.dark[data-dera-app="customer"],
+html[data-theme="dark"][data-dera-app="customer"] {
+  --dera-ring-glow: rgba(245, 158, 11, 0.28);
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(220, 38, 38, 0.14), transparent 45%),
+    radial-gradient(circle at top left, rgba(245, 158, 11, 0.11), transparent 42%),
+    linear-gradient(180deg, #090D16 0%, #111420 100%);
+  --dera-glass-bg: rgba(12, 16, 26, 0.84);
+  --dera-glass-border: rgba(245, 158, 11, 0.14);
+}
+
+html.dark[data-dera-app="admin"],
+html[data-theme="dark"][data-dera-app="admin"] {
+  --dera-ring-glow: rgba(59, 130, 246, 0.30);
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 46%),
+    radial-gradient(circle at top left, rgba(220, 38, 38, 0.09), transparent 42%),
+    linear-gradient(180deg, #080C16 0%, #0E1629 100%);
+  --dera-glass-bg: rgba(10, 16, 30, 0.84);
+  --dera-glass-border: rgba(59, 130, 246, 0.16);
+}
+
+html.dark[data-dera-app="rider"],
+html[data-theme="dark"][data-dera-app="rider"] {
+  --dera-ring-glow: rgba(16, 185, 129, 0.28);
+  --dera-canvas-bg: radial-gradient(circle at top right, rgba(5, 150, 105, 0.15), transparent 46%),
+    radial-gradient(circle at top left, rgba(217, 119, 6, 0.10), transparent 42%),
+    linear-gradient(180deg, #06110E 0%, #0A1B16 100%);
+  --dera-glass-bg: rgba(7, 20, 16, 0.84);
+  --dera-glass-border: rgba(16, 185, 129, 0.16);
+}
+
+body {
+  background: var(--dera-canvas-bg) !important;
+  background-attachment: fixed !important;
+  min-height: 100dvh;
+}
+
+/* ============================================================================
+ * 2. Upgraded Generous Rounded Corners Across Cards, Chips, Sheets & Media
+ * ============================================================================ */
+
+.rounded {
+  border-radius: 0.75rem;
+}
+
+.rounded-md {
+  border-radius: 0.9rem;
+}
+
+.rounded-lg {
+  border-radius: 1.1rem;
+}
+
+.rounded-xl {
+  border-radius: 1.35rem;
+}
+
+.rounded-2xl {
+  border-radius: 1.7rem;
+}
+
+.rounded-3xl {
+  border-radius: 2.05rem;
+}
+
+.rounded-full {
+  border-radius: 9999px;
+}
+
+.rounded-t {
+  border-top-left-radius: 1.1rem;
+  border-top-right-radius: 1.1rem;
+}
+
+.rounded-t-xl {
+  border-top-left-radius: 1.4rem;
+  border-top-right-radius: 1.4rem;
+}
+
+.rounded-t-2xl {
+  border-top-left-radius: 1.75rem;
+  border-top-right-radius: 1.75rem;
+}
+
+.rounded-t-3xl {
+  border-top-left-radius: 2.1rem;
+  border-top-right-radius: 2.1rem;
+}
+
+main img:not([class*="rounded-full"]),
+article img:not([class*="rounded-full"]) {
+  border-radius: 1rem;
+}
+
+/* ============================================================================
+ * 3. Tactile 3D Push Buttons (Solid, Pastel, Gradient & Compact Icon Controls)
+ * ============================================================================ */
+
+button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]):not(.fixed):not(.absolute):not(.sticky),
+a[class*="bg-"]:not([class*="bg-transparent"]):not(.fixed):not(.absolute):not(.sticky) {
+  position: relative;
+}
+
+button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]),
+a[class*="bg-"]:not([class*="bg-transparent"]) {
+  --btn-3d-depth: 4px;
+  --btn-3d-lip: #CBD5E1;
+  --btn-3d-glow: rgba(15, 23, 42, 0.14);
+  --btn-3d-edge: rgba(255, 255, 255, 0.34);
+  --btn-3d-bottom-shade: rgba(0, 0, 0, 0.14);
+  transform: translate3d(0, 0, 0);
+  box-shadow:
+    inset 0 1.5px 0.5px var(--btn-3d-edge),
+    inset 0 -1.5px 0 var(--btn-3d-bottom-shade),
+    0 var(--btn-3d-depth) 0 var(--btn-3d-lip),
+    0 9px 18px -6px var(--btn-3d-glow);
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 150ms ease,
+    background-color 150ms ease;
+}
+
+button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]):not([class*="bg-gradient"]):not([class*="bg-linear"]):not([class*="from-"]),
+a[class*="bg-"]:not([class*="bg-transparent"]):not([class*="bg-gradient"]):not([class*="bg-linear"]):not([class*="from-"]) {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.17) 0%,
+    rgba(255, 255, 255, 0.03) 46%,
+    rgba(0, 0, 0, 0.09) 100%
+  );
+}
+
+/* Vibrant Filled Button Palettes */
+button:not(:disabled)[class*="bg-red-"],
+button:not(:disabled)[class*="bg-rose-"],
+button:not(:disabled)[class*="bg-[#DC2626]"],
+a[class*="bg-red-"],
+a[class*="bg-rose-"],
+a[class*="bg-[#DC2626]"] {
+  --btn-3d-lip: #991B1B;
+  --btn-3d-glow: rgba(220, 38, 38, 0.38);
+}
+
+button:not(:disabled)[class*="bg-blue-"],
+button:not(:disabled)[class*="bg-indigo-"],
+button:not(:disabled)[class*="bg-[#2563EB]"],
+button:not(:disabled)[class*="bg-[#1E3A8A]"],
+button:not(:disabled)[class*="bg-[#3B82F6]"],
+a[class*="bg-blue-"],
+a[class*="bg-indigo-"],
+a[class*="bg-[#2563EB]"],
+a[class*="bg-[#1E3A8A]"],
+a[class*="bg-[#3B82F6]"] {
+  --btn-3d-lip: #1D4ED8;
+  --btn-3d-glow: rgba(37, 99, 235, 0.38);
+}
+
+button:not(:disabled)[class*="bg-emerald-"],
+button:not(:disabled)[class*="bg-green-"],
+button:not(:disabled)[class*="bg-[#16A34A]"],
+button:not(:disabled)[class*="bg-teal-"],
+a[class*="bg-emerald-"],
+a[class*="bg-green-"],
+a[class*="bg-[#16A34A]"],
+a[class*="bg-teal-"] {
+  --btn-3d-lip: #047857;
+  --btn-3d-glow: rgba(16, 185, 129, 0.38);
+}
+
+button:not(:disabled)[class*="bg-amber-"],
+button:not(:disabled)[class*="bg-orange-"],
+button:not(:disabled)[class*="bg-[#D97706]"],
+a[class*="bg-amber-"],
+a[class*="bg-orange-"],
+a[class*="bg-[#D97706]"] {
+  --btn-3d-lip: #B45309;
+  --btn-3d-glow: rgba(217, 119, 6, 0.38);
+}
+
+button:not(:disabled)[class*="bg-slate-9"],
+button:not(:disabled)[class*="bg-slate-8"],
+button:not(:disabled)[class*="bg-slate-7"],
+button:not(:disabled)[class*="bg-[#0f172a]"],
+button:not(:disabled)[class*="bg-[#0F172A]"],
+button:not(:disabled)[class*="bg-[#172033]"],
+a[class*="bg-slate-9"],
+a[class*="bg-slate-8"],
+a[class*="bg-[#0f172a]"] {
+  --btn-3d-lip: #020617;
+  --btn-3d-glow: rgba(2, 6, 23, 0.45);
+  --btn-3d-edge: rgba(255, 255, 255, 0.16);
+}
+
+/* Pastel Tinted Surface Buttons (higher specificity when bg-*-50/100 in light mode) */
+button:not(:disabled)[class*="bg-red-50"],
+button:not(:disabled)[class*="bg-rose-50"],
+button:not(:disabled)[class*="bg-red-100"],
+button:not(:disabled)[class*="bg-rose-100"] {
+  --btn-3d-lip: #FCA5A5;
+  --btn-3d-glow: rgba(220, 38, 38, 0.18);
+  --btn-3d-depth: 3px;
+}
+
+button:not(:disabled)[class*="bg-blue-50"],
+button:not(:disabled)[class*="bg-blue-100"],
+button:not(:disabled)[class*="bg-indigo-50"],
+button:not(:disabled)[class*="bg-indigo-100"] {
+  --btn-3d-lip: #93C5FD;
+  --btn-3d-glow: rgba(37, 99, 235, 0.18);
+  --btn-3d-depth: 3px;
+}
+
+button:not(:disabled)[class*="bg-emerald-50"],
+button:not(:disabled)[class*="bg-emerald-100"],
+button:not(:disabled)[class*="bg-green-50"],
+button:not(:disabled)[class*="bg-green-100"] {
+  --btn-3d-lip: #6EE7B7;
+  --btn-3d-glow: rgba(5, 150, 105, 0.18);
+  --btn-3d-depth: 3px;
+}
+
+button:not(:disabled)[class*="bg-amber-50"],
+button:not(:disabled)[class*="bg-amber-100"],
+button:not(:disabled)[class*="bg-orange-50"],
+button:not(:disabled)[class*="bg-orange-100"] {
+  --btn-3d-lip: #FCD34D;
+  --btn-3d-glow: rgba(217, 119, 6, 0.18);
+  --btn-3d-depth: 3px;
+}
+
+/* Porcelain & White Surface Buttons */
+button:not(:disabled)[class*="bg-white"],
+button:not(:disabled)[class*="bg-slate-100"],
+button:not(:disabled)[class*="bg-slate-50"],
+button:not(:disabled)[class*="bg-[#F8FAFC]"],
+a[class*="bg-white"],
+a[class*="bg-slate-100"],
+a[class*="bg-[#F8FAFC]"] {
+  --btn-3d-depth: 3px;
+  --btn-3d-lip: #CBD5E1;
+  --btn-3d-glow: rgba(15, 23, 42, 0.14);
+  --btn-3d-edge: rgba(255, 255, 255, 0.92);
+  --btn-3d-bottom-shade: rgba(15, 23, 42, 0.06);
+}
+
+html.dark button:not(:disabled)[class*="bg-white"],
+html.dark button:not(:disabled)[class*="bg-slate-100"],
+html.dark button:not(:disabled)[class*="bg-slate-50"],
+html.dark button:not(:disabled)[class*="bg-[#F8FAFC]"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-white"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-slate-100"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-[#F8FAFC]"] {
+  --btn-3d-lip: #020617;
+  --btn-3d-glow: rgba(0, 0, 0, 0.48);
+  --btn-3d-edge: rgba(255, 255, 255, 0.12);
+}
+
+html.dark button:not(:disabled)[class*="bg-amber-50"],
+html.dark button:not(:disabled)[class*="bg-emerald-50"],
+html.dark button:not(:disabled)[class*="bg-red-50"],
+html.dark button:not(:disabled)[class*="bg-rose-50"],
+html.dark button:not(:disabled)[class*="bg-blue-50"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-amber-50"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-emerald-50"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-red-50"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-rose-50"],
+html[data-theme="dark"] button:not(:disabled)[class*="bg-blue-50"] {
+  --btn-3d-lip: rgba(2, 6, 23, 0.85);
+  --btn-3d-edge: rgba(255, 255, 255, 0.14);
+}
+
+/* Balanced Depth for Compact Controls */
+button:not(:disabled)[class*="w-7"],
+button:not(:disabled)[class*="w-8"],
+button:not(:disabled)[class*="w-9"],
+button:not(:disabled)[class*="h-7"],
+button:not(:disabled)[class*="h-8"],
+a[class*="h-8"],
+a[class*="w-8"] {
+  --btn-3d-depth: 2.5px;
+}
+
+/* Spring Hover Lift & Tactile Press Depress */
+@media (hover: hover) {
+  button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]):hover,
+  a[class*="bg-"]:not([class*="bg-transparent"]):hover {
+    transform: translate3d(0, -2px, 0);
+    filter: brightness(1.04);
+    box-shadow:
+      inset 0 2px 1px var(--btn-3d-edge),
+      inset 0 -1.5px 0 var(--btn-3d-bottom-shade),
+      0 calc(var(--btn-3d-depth, 4px) + 1.5px) 0 var(--btn-3d-lip),
+      0 14px 24px -6px var(--btn-3d-glow);
+  }
+}
+
+button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]):active,
+a[class*="bg-"]:not([class*="bg-transparent"]):active {
+  transform: translate3d(0, 2.5px, 0) scale(0.985);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    0 1px 0 var(--btn-3d-lip),
+    0 3px 8px -3px var(--btn-3d-glow);
+}
+
+button:disabled[class*="bg-"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  opacity: 0.62;
+}
+
+/* ============================================================================
+ * 4. 3D Elevated Cards, Frosted Headers, Floating Modals & Recessed Inputs
+ * ============================================================================ */
+
+div[class*="rounded-xl"][class*="border"]:not([class*="inset-0"]),
+div[class*="rounded-2xl"][class*="border"]:not([class*="inset-0"]),
+section[class*="rounded-2xl"][class*="border"],
+article[class*="rounded-"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 12px 28px -10px rgba(15, 23, 42, 0.12),
+    0 3px 6px -2px rgba(15, 23, 42, 0.05),
+    0 2px 0 rgba(203, 213, 225, 0.45);
+}
+
+html.dark div[class*="rounded-xl"][class*="border"]:not([class*="inset-0"]),
+html.dark div[class*="rounded-2xl"][class*="border"]:not([class*="inset-0"]),
+html.dark section[class*="rounded-2xl"][class*="border"],
+html.dark article[class*="rounded-"],
+html[data-theme="dark"] div[class*="rounded-xl"][class*="border"]:not([class*="inset-0"]),
+html[data-theme="dark"] div[class*="rounded-2xl"][class*="border"]:not([class*="inset-0"]),
+html[data-theme="dark"] section[class*="rounded-2xl"][class*="border"],
+html[data-theme="dark"] article[class*="rounded-"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px -14px rgba(0, 0, 0, 0.65),
+    0 4px 10px -2px rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(2, 6, 23, 0.70);
+}
+
+/* Sticky Headers & Bottom Navigation Bars */
+header,
+nav[class*="fixed"],
+nav[class*="sticky"] {
+  background-color: var(--dera-glass-bg);
+  border-color: var(--dera-glass-border);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 28px -12px rgba(15, 23, 42, 0.14);
+}
+
+html.dark header,
+html.dark nav[class*="fixed"],
+html.dark nav[class*="sticky"],
+html[data-theme="dark"] header,
+html[data-theme="dark"] nav[class*="fixed"],
+html[data-theme="dark"] nav[class*="sticky"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 32px -12px rgba(0, 0, 0, 0.68);
+}
+
+/* Floating Modals & Elevated Popovers */
+[role="dialog"],
+[class*="shadow-2xl"] {
+  border-radius: 1.75rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 28px 60px -16px rgba(15, 23, 42, 0.34),
+    0 8px 20px -6px rgba(15, 23, 42, 0.18);
+}
+
+html.dark [role="dialog"],
+html.dark [class*="shadow-2xl"],
+html[data-theme="dark"] [role="dialog"],
+html[data-theme="dark"] [class*="shadow-2xl"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 32px 72px -16px rgba(0, 0, 0, 0.85),
+    0 10px 26px -6px rgba(0, 0, 0, 0.62);
+}
+
+/* Recessed 3D Inputs, Selects & Textareas */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 1.05rem;
+  box-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.06),
+    0 0 0 3.5px var(--dera-ring-glow);
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea,
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html.dark select:focus,
+html.dark textarea:focus,
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.35),
+    0 0 0 3.5px var(--dera-ring-glow);
+}
+
+input[type="checkbox"] {
+  border-radius: 0.4rem;
+}
+
+/* Enamel Status Pills */
+span[class*="rounded-full"][class*="px-"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1.5px 0 rgba(15, 23, 42, 0.12);
+}
+
+html.dark span[class*="rounded-full"][class*="px-"],
+html[data-theme="dark"] span[class*="rounded-full"][class*="px-"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1.5px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Sleek Rounded Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
+
+/* Respect Reduced Motion Accessibility Preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition: none !important;
+  }
+
+  button:not(:disabled)[class*="bg-"]:hover,
+  button:not(:disabled)[class*="bg-"]:active,
+  a[class*="bg-"]:hover,
+  a[class*="bg-"]:active {
+    transform: none !important;
+  }
+}

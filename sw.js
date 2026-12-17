@@ -76,58 +76,80 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
    * requests for URLs in the manifest.
    * See https://goo.gl/S9QRab
    */
-  workbox.precacheAndRoute([{
+  workbox.precacheAndRoute([
+  {
     "url": "sw-notifications.js",
     "revision": "465aaca6f0a80b8b6c9da700af040815"
-  }, {
+  },
+  {
     "url": "registerSW.js",
-    "revision": null
-  }, {
+    "revision": "402b66900e731ca748771b6fc5e7a068"
+  },
+  {
     "url": "pwa-maskable-512x512.png",
-    "revision": null
-  }, {
+    "revision": "e38e04908907d10583bec38ed9066377"
+  },
+  {
     "url": "pwa-512x512.png",
-    "revision": null
-  }, {
+    "revision": "7d0934a62de6595dc0ab8f83b9e0b9e7"
+  },
+  {
     "url": "pwa-192x192.png",
-    "revision": null
-  }, {
+    "revision": "0301f40332cc3004c597fdc1e43a5b15"
+  },
+  {
     "url": "index.html",
-    "revision": null
-  }, {
-    "url": "icon.svg",
-    "revision": null
-  }, {
+    "revision": "0cd3fbdb322a97c78ba534ace87b8006"
+  },
+  {
     "url": "firebase-messaging-sw.js",
-    "revision": null
-  }, {
+    "revision": "9327b398507f31c1625a572cf451a00f"
+  },
+  {
     "url": "apple-touch-icon.png",
-    "revision": null
-  }, {
+    "revision": "3f7cd7d92c1dcfc5808301d34b9c734f"
+  },
+  {
+    "url": "favicon.ico",
+    "revision": "c69e90719680fcfccb6ebd341b867c20"
+  },
+  {
     "url": "js/customer.js",
     "revision": "b6f1a621f4bf21943f5ccdf58d739232"
-  }, {
+  },
+  {
     "url": "css/styles.css",
-    "revision": null
-  }, {
+    "revision": "c20b226646df833f2fdee50d1ea926f4"
+  },
+  {
+    "url": "css/premium-3d-theme.css",
+    "revision": "619f6d840a5cc3e66e8333f4a765e19c"
+  },
+  {
     "url": "branding/customer/apple-touch-icon.png",
-    "revision": "ac396e46f0929d7327b5707502eccc32"
-  }, {
+    "revision": "3f7cd7d92c1dcfc5808301d34b9c734f"
+  },
+  {
     "url": "branding/customer/customer-icon-192.png",
-    "revision": "ec69fc41ec2bdb32b72388a572f52214"
-  }, {
+    "revision": "0301f40332cc3004c597fdc1e43a5b15"
+  },
+  {
     "url": "branding/customer/customer-icon-512.png",
-    "revision": "76c87cb7a1865035e2278771a09e2ddc"
-  }, {
+    "revision": "7d0934a62de6595dc0ab8f83b9e0b9e7"
+  },
+  {
     "url": "branding/customer/customer-maskable-512.png",
-    "revision": "d399b3e1c4830a57dac575ea832fb505"
-  }, {
+    "revision": "e38e04908907d10583bec38ed9066377"
+  },
+  {
     "url": "branding/customer/favicon.png",
-    "revision": "deee18a178497e24a0e31ec5bc1723a7"
-  }, {
+    "revision": "c3cb9e95c4a258fc72306df0888f7ffa"
+  },
+  {
     "url": "manifest.webmanifest",
-    "revision": "699e9258b091ccc5ffb3634a005fa5b2"
-  }], {});
+    "revision": "4aff5b6ce1640bed3519b2b36ec017c5"
+  }
+], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));
   workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
