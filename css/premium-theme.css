@@ -1,0 +1,553 @@
+/* Dera Shanwari Ecosystem — Clean Modern Rounded & High-Contrast UI Theme
+ * Loaded after Tailwind v4 (styles.css) across Customer, Admin, Counter, Waiter, and Rider.
+ * Designed for crisp readability in both Light & Dark modes, balanced rounded geometry,
+ * refined subtle elevation (no heavy 3D extrusion), and warm culinary warmth on Customer.
+ */
+
+/* ============================================================================
+ * 1. App-Specific Palette Tokens & Atmospheric Surfaces
+ * ============================================================================ */
+
+html {
+  scroll-behavior: smooth;
+  --dera-accent: #DC2626;
+  --dera-accent-secondary: #D97706;
+  --dera-ring-glow: rgba(220, 38, 38, 0.20);
+  --dera-canvas-bg: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  --dera-glass-bg: rgba(255, 255, 255, 0.90);
+  --dera-glass-border: rgba(15, 23, 42, 0.08);
+  --dera-card-border: rgba(15, 23, 42, 0.08);
+}
+
+/* Customer Website — Appetizing Culinary Theme (Warm Ivory, Saffron & Tandoor Ember) */
+html[data-dera-app="customer"] {
+  --dera-accent: #C81E1E;
+  --dera-accent-secondary: #EA580C;
+  --dera-ring-glow: rgba(234, 88, 12, 0.22);
+  --dera-canvas-bg:
+    radial-gradient(circle at 12% 0%, rgba(234, 88, 12, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 88% 4%, rgba(220, 38, 38, 0.08) 0%, transparent 42%),
+    linear-gradient(180deg, #FFFBF6 0%, #FEF4E8 52%, #FFF9F2 100%);
+  --dera-glass-bg: rgba(255, 251, 246, 0.92);
+  --dera-glass-border: rgba(217, 119, 6, 0.16);
+  --dera-card-border: #F1DFC9;
+}
+
+/* Admin Operations Theme */
+html[data-dera-app="admin"] {
+  --dera-accent: #2563EB;
+  --dera-accent-secondary: #DC2626;
+  --dera-ring-glow: rgba(37, 99, 235, 0.22);
+  --dera-canvas-bg:
+    radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.06) 0%, transparent 40%),
+    linear-gradient(180deg, #F6F8FC 0%, #EEF2F8 100%);
+  --dera-glass-bg: rgba(255, 255, 255, 0.92);
+  --dera-glass-border: rgba(15, 23, 42, 0.08);
+  --dera-card-border: #E2E8F0;
+}
+
+/* Counter POS Theme */
+html[data-dera-app="counter"] {
+  --dera-accent: #DC2626;
+  --dera-accent-secondary: #D97706;
+  --dera-ring-glow: rgba(220, 38, 38, 0.22);
+  --dera-canvas-bg:
+    radial-gradient(circle at 100% 0%, rgba(217, 119, 6, 0.06) 0%, transparent 40%),
+    linear-gradient(180deg, #F8F7F4 0%, #F1EFEA 100%);
+  --dera-glass-bg: rgba(255, 254, 251, 0.92);
+  --dera-glass-border: rgba(28, 25, 23, 0.08);
+  --dera-card-border: #E7E2DA;
+}
+
+/* Waiter Dining Floor Theme */
+html[data-dera-app="waiter"] {
+  --dera-accent: #EA580C;
+  --dera-accent-secondary: #DC2626;
+  --dera-ring-glow: rgba(234, 88, 12, 0.22);
+  --dera-canvas-bg:
+    radial-gradient(circle at 100% 0%, rgba(234, 88, 12, 0.07) 0%, transparent 40%),
+    linear-gradient(180deg, #FAF8F5 0%, #F4EFE8 100%);
+  --dera-glass-bg: rgba(255, 253, 250, 0.92);
+  --dera-glass-border: rgba(120, 53, 15, 0.10);
+  --dera-card-border: #EADFD3;
+}
+
+/* Rider Delivery Theme */
+html[data-dera-app="rider"] {
+  --dera-accent: #059669;
+  --dera-accent-secondary: #D97706;
+  --dera-ring-glow: rgba(5, 150, 105, 0.22);
+  --dera-canvas-bg:
+    radial-gradient(circle at 100% 0%, rgba(5, 150, 105, 0.08) 0%, transparent 40%),
+    linear-gradient(180deg, #F4FAF7 0%, #E9F4EE 100%);
+  --dera-glass-bg: rgba(250, 254, 252, 0.92);
+  --dera-glass-border: rgba(6, 78, 59, 0.10);
+  --dera-card-border: #D4E8DC;
+}
+
+/* Dark Mode Atmospheric Tokens */
+html.dark,
+html[data-theme="dark"] {
+  --dera-canvas-bg: linear-gradient(180deg, #0B1120 0%, #0F172A 100%);
+  --dera-glass-bg: rgba(15, 23, 42, 0.88);
+  --dera-glass-border: rgba(148, 163, 184, 0.16);
+  --dera-card-border: rgba(148, 163, 184, 0.16);
+}
+
+html.dark[data-dera-app="customer"],
+html[data-theme="dark"][data-dera-app="customer"] {
+  --dera-ring-glow: rgba(245, 158, 11, 0.28);
+  --dera-canvas-bg:
+    radial-gradient(circle at 88% 0%, rgba(220, 38, 38, 0.14) 0%, transparent 44%),
+    radial-gradient(circle at 12% 4%, rgba(217, 119, 6, 0.11) 0%, transparent 42%),
+    linear-gradient(180deg, #120D0A 0%, #1A130F 100%);
+  --dera-glass-bg: rgba(18, 13, 10, 0.90);
+  --dera-glass-border: rgba(251, 191, 36, 0.16);
+  --dera-card-border: rgba(251, 191, 36, 0.15);
+}
+
+html.dark[data-dera-app="admin"],
+html[data-theme="dark"][data-dera-app="admin"] {
+  --dera-ring-glow: rgba(59, 130, 246, 0.28);
+  --dera-canvas-bg: linear-gradient(180deg, #0B1120 0%, #0F172A 100%);
+  --dera-glass-bg: rgba(11, 17, 32, 0.90);
+  --dera-glass-border: rgba(148, 163, 184, 0.16);
+}
+
+html.dark[data-dera-app="counter"],
+html[data-theme="dark"][data-dera-app="counter"] {
+  --dera-ring-glow: rgba(245, 158, 11, 0.26);
+  --dera-canvas-bg: linear-gradient(180deg, #0D1017 0%, #141923 100%);
+  --dera-glass-bg: rgba(13, 16, 23, 0.90);
+  --dera-glass-border: rgba(148, 163, 184, 0.16);
+}
+
+html.dark[data-dera-app="waiter"],
+html[data-theme="dark"][data-dera-app="waiter"] {
+  --dera-ring-glow: rgba(249, 115, 22, 0.26);
+  --dera-canvas-bg: linear-gradient(180deg, #0E121B 0%, #151B28 100%);
+  --dera-glass-bg: rgba(14, 18, 27, 0.90);
+  --dera-glass-border: rgba(148, 163, 184, 0.16);
+}
+
+html.dark[data-dera-app="rider"],
+html[data-theme="dark"][data-dera-app="rider"] {
+  --dera-ring-glow: rgba(16, 185, 129, 0.28);
+  --dera-canvas-bg:
+    radial-gradient(circle at 88% 0%, rgba(16, 185, 129, 0.10) 0%, transparent 44%),
+    linear-gradient(180deg, #07120F 0%, #0B1B16 100%);
+  --dera-glass-bg: rgba(7, 18, 15, 0.90);
+  --dera-glass-border: rgba(16, 185, 129, 0.18);
+}
+
+body {
+  background: var(--dera-canvas-bg);
+  min-height: 100dvh;
+}
+
+/* Override Tailwind gradient on .customer-surface cleanly in Light & Dark modes */
+html[data-dera-app="customer"]:not(.dark):not([data-theme="dark"]) .customer-surface {
+  background: var(--dera-canvas-bg) !important;
+  color: #1C120C;
+}
+
+html.dark[data-dera-app="customer"] .customer-surface,
+html[data-theme="dark"][data-dera-app="customer"] .customer-surface {
+  background: var(--dera-canvas-bg) !important;
+  color: #FAF5EE;
+}
+
+/* ============================================================================
+ * 2. Clean Proportional Rounded Corners
+ * ============================================================================ */
+
+.rounded {
+  border-radius: 0.55rem;
+}
+
+.rounded-md {
+  border-radius: 0.75rem;
+}
+
+.rounded-lg {
+  border-radius: 0.875rem;
+}
+
+.rounded-xl {
+  border-radius: 1.125rem;
+}
+
+.rounded-2xl {
+  border-radius: 1.375rem;
+}
+
+.rounded-3xl {
+  border-radius: 1.625rem;
+}
+
+.rounded-full {
+  border-radius: 9999px;
+}
+
+.rounded-t {
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+}
+
+.rounded-t-xl {
+  border-top-left-radius: 1.125rem;
+  border-top-right-radius: 1.125rem;
+}
+
+.rounded-t-2xl {
+  border-top-left-radius: 1.375rem;
+  border-top-right-radius: 1.375rem;
+}
+
+.rounded-t-3xl {
+  border-top-left-radius: 1.625rem;
+  border-top-right-radius: 1.625rem;
+}
+
+main img:not([class*="rounded-full"]),
+article img:not([class*="rounded-full"]) {
+  border-radius: 0.875rem;
+}
+
+/* ============================================================================
+ * 3. Clean Tactile Buttons & Refined Card Surfaces (Zero Heavy 3D Depth)
+ * ============================================================================ */
+
+button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]),
+a[class*="bg-"]:not([class*="bg-transparent"]) {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    filter 140ms ease;
+}
+
+@media (hover: hover) {
+  button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]):hover,
+  a[class*="bg-"]:not([class*="bg-transparent"]):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.16);
+  }
+}
+
+button:not(:disabled)[class*="bg-"]:not([class*="bg-transparent"]):not([class*="inset-0"]):active,
+a[class*="bg-"]:not([class*="bg-transparent"]):active {
+  transform: scale(0.985);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--dera-ring-glow);
+}
+
+/* Clean Elevated Cards */
+div[class*="rounded-xl"][class*="border"]:not([class*="inset-0"]),
+div[class*="rounded-2xl"][class*="border"]:not([class*="inset-0"]),
+section[class*="rounded-2xl"][class*="border"],
+article[class*="rounded-"] {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 22px -12px rgba(15, 23, 42, 0.10);
+}
+
+html.dark div[class*="rounded-xl"][class*="border"]:not([class*="inset-0"]),
+html.dark div[class*="rounded-2xl"][class*="border"]:not([class*="inset-0"]),
+html.dark section[class*="rounded-2xl"][class*="border"],
+html.dark article[class*="rounded-"],
+html[data-theme="dark"] div[class*="rounded-xl"][class*="border"]:not([class*="inset-0"]),
+html[data-theme="dark"] div[class*="rounded-2xl"][class*="border"]:not([class*="inset-0"]),
+html[data-theme="dark"] section[class*="rounded-2xl"][class*="border"],
+html[data-theme="dark"] article[class*="rounded-"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 26px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Customer Culinary Card Hairlines */
+html[data-dera-app="customer"]:not(.dark):not([data-theme="dark"]) .customer-surface div[class*="rounded-xl"][class*="bg-white"],
+html[data-dera-app="customer"]:not(.dark):not([data-theme="dark"]) .customer-surface div[class*="rounded-2xl"][class*="bg-white"],
+html[data-dera-app="customer"]:not(.dark):not([data-theme="dark"]) .customer-surface article {
+  border-color: var(--dera-card-border);
+}
+
+html.dark[data-dera-app="customer"] .customer-surface div[class*="rounded-xl"][class*="bg-white"],
+html.dark[data-dera-app="customer"] .customer-surface div[class*="rounded-2xl"][class*="bg-white"],
+html.dark[data-dera-app="customer"] .customer-surface article,
+html[data-theme="dark"][data-dera-app="customer"] .customer-surface div[class*="rounded-xl"][class*="bg-white"],
+html[data-theme="dark"][data-dera-app="customer"] .customer-surface div[class*="rounded-2xl"][class*="bg-white"],
+html[data-theme="dark"][data-dera-app="customer"] .customer-surface article {
+  background-color: #1E1612 !important;
+  border-color: rgba(251, 191, 36, 0.16) !important;
+}
+
+/* Frosted Sticky Headers & Bottom Bars */
+header,
+nav[class*="fixed"],
+nav[class*="sticky"] {
+  background-color: var(--dera-glass-bg);
+  border-color: var(--dera-glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 16px -10px rgba(15, 23, 42, 0.10);
+}
+
+html.dark header,
+html.dark nav[class*="fixed"],
+html.dark nav[class*="sticky"],
+html[data-theme="dark"] header,
+html[data-theme="dark"] nav[class*="fixed"],
+html[data-theme="dark"] nav[class*="sticky"] {
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Floating Modals & Dialogs */
+[role="dialog"],
+[class*="shadow-2xl"] {
+  border-radius: 1.375rem;
+  box-shadow:
+    0 24px 48px -16px rgba(15, 23, 42, 0.22),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
+}
+
+html.dark [role="dialog"],
+html.dark [class*="shadow-2xl"],
+html[data-theme="dark"] [role="dialog"],
+html[data-theme="dark"] [class*="shadow-2xl"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 60px -16px rgba(0, 0, 0, 0.78);
+}
+
+/* Crisp Inputs, Selects & Textareas */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 0.875rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--dera-ring-glow);
+}
+
+input[type="checkbox"] {
+  border-radius: 0.35rem;
+}
+
+/* ============================================================================
+ * 4. Light & Dark Mode Text Contrast Rescue (All Unprefixed Classes Clear!)
+ * ============================================================================ */
+
+/* Light Mode — Darken faint grays on light surfaces without hurting dark containers */
+html:not(.dark):not([data-theme="dark"]) :is(.text-slate-400, .text-slate-500, .text-\[\#667085\]) {
+  color: #475569;
+}
+
+html:not(.dark):not([data-theme="dark"]) :is(.text-stone-400, .text-stone-500) {
+  color: #574C44;
+}
+
+html:not(.dark):not([data-theme="dark"]) .customer-surface .text-stone-600 {
+  color: #4A3A30;
+}
+
+html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-9"], [class*="bg-slate-8"], [class*="bg-stone-9"], [class*="bg-[#0"], [class*="bg-[#172033]"]) :is(.text-slate-400, .text-slate-500, .text-stone-400, .text-\[\#667085\]) {
+  color: #CBD5E1;
+}
+
+html:not(.dark):not([data-theme="dark"]) :is([class*="bg-slate-9"], [class*="bg-slate-8"], [class*="bg-stone-9"], [class*="bg-[#0"]) :is(.bg-white, .bg-slate-50, .bg-\[\#F8FAFC\]) :is(.text-slate-400, .text-slate-500, .text-\[\#667085\]) {
+  color: #475569;
+}
+
+html:not(.dark):not([data-theme="dark"]) ::placeholder {
+  color: #64748B;
+  opacity: 1;
+}
+
+/* Dark Mode — Rescue unprefixed light surfaces, borders & dark-ink typography */
+html.dark .text-\[\#172033\]:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-\[\#172033\]:not([class*="dark:text-"]),
+html.dark .text-slate-900:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-slate-900:not([class*="dark:text-"]),
+html.dark .text-slate-800:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-slate-800:not([class*="dark:text-"]) {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-\[\#344054\]:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-\[\#344054\]:not([class*="dark:text-"]),
+html.dark .text-slate-700:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-slate-700:not([class*="dark:text-"]),
+html.dark .text-slate-600:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-slate-600:not([class*="dark:text-"]) {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-\[\#667085\]:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-\[\#667085\]:not([class*="dark:text-"]),
+html.dark .text-slate-500:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-slate-500:not([class*="dark:text-"]),
+html.dark .text-slate-400:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-slate-400:not([class*="dark:text-"]) {
+  color: #CBD5E1 !important;
+}
+
+html.dark .text-stone-950:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-stone-950:not([class*="dark:text-"]),
+html.dark .text-stone-900:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-stone-900:not([class*="dark:text-"]),
+html.dark .text-stone-800:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-stone-800:not([class*="dark:text-"]) {
+  color: #FAF5EE !important;
+}
+
+html.dark .text-stone-700:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-stone-700:not([class*="dark:text-"]),
+html.dark .text-stone-600:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-stone-600:not([class*="dark:text-"]),
+html.dark .text-stone-500:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-stone-500:not([class*="dark:text-"]),
+html.dark .text-stone-400:not([class*="dark:text-"]),
+html[data-theme="dark"] .text-stone-400:not([class*="dark:text-"]) {
+  color: #E2D6C7 !important;
+}
+
+html.dark .bg-white:not([class*="dark:bg-"]),
+html[data-theme="dark"] .bg-white:not([class*="dark:bg-"]) {
+  background-color: #131B2E !important;
+  color: #F8FAFC;
+}
+
+html.dark .bg-\[\#F8FAFC\]:not([class*="dark:bg-"]),
+html[data-theme="dark"] .bg-\[\#F8FAFC\]:not([class*="dark:bg-"]),
+html.dark .bg-\[\#F5F7FA\]:not([class*="dark:bg-"]),
+html[data-theme="dark"] .bg-\[\#F5F7FA\]:not([class*="dark:bg-"]) {
+  background-color: #172136 !important;
+  color: #F1F5F9;
+}
+
+html.dark .bg-slate-100:not([class*="dark:bg-"]),
+html[data-theme="dark"] .bg-slate-100:not([class*="dark:bg-"]),
+html.dark .bg-slate-50:not([class*="dark:bg-"]),
+html[data-theme="dark"] .bg-slate-50:not([class*="dark:bg-"]) {
+  background-color: #1E293B !important;
+  color: #F1F5F9;
+}
+
+html.dark .border-\[\#E5E7EB\]:not([class*="dark:border-"]),
+html[data-theme="dark"] .border-\[\#E5E7EB\]:not([class*="dark:border-"]),
+html.dark .border-slate-200:not([class*="dark:border-"]),
+html[data-theme="dark"] .border-slate-200:not([class*="dark:border-"]) {
+  border-color: rgba(148, 163, 184, 0.24) !important;
+}
+
+/* Dark Mode Translucent Jewel Badges for Unprefixed Pastel Pills */
+html.dark :is(.bg-amber-50, .bg-amber-100):not([class*="dark:bg-"]),
+html[data-theme="dark"] :is(.bg-amber-50, .bg-amber-100):not([class*="dark:bg-"]) {
+  background-color: rgba(245, 158, 11, 0.20) !important;
+  color: #FDE68A !important;
+  border-color: rgba(245, 158, 11, 0.38) !important;
+}
+
+html.dark :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100):not([class*="dark:bg-"]),
+html[data-theme="dark"] :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100):not([class*="dark:bg-"]) {
+  background-color: rgba(244, 63, 94, 0.20) !important;
+  color: #FECDD3 !important;
+  border-color: rgba(244, 63, 94, 0.38) !important;
+}
+
+html.dark :is(.bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100):not([class*="dark:bg-"]),
+html[data-theme="dark"] :is(.bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100):not([class*="dark:bg-"]) {
+  background-color: rgba(16, 185, 129, 0.20) !important;
+  color: #A7F3D0 !important;
+  border-color: rgba(16, 185, 129, 0.38) !important;
+}
+
+html.dark :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-indigo-50):not([class*="dark:bg-"]),
+html[data-theme="dark"] :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-indigo-50):not([class*="dark:bg-"]) {
+  background-color: rgba(59, 130, 246, 0.20) !important;
+  color: #BFDBFE !important;
+  border-color: rgba(59, 130, 246, 0.38) !important;
+}
+
+/* Dark Mode Form Controls & Native Selects */
+html.dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea),
+html[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  color: #F8FAFC;
+}
+
+html.dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not([class*="dark:bg-"]),
+html[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not([class*="dark:bg-"]) {
+  background-color: #0F172A !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+}
+
+html.dark select option,
+html[data-theme="dark"] select option {
+  background-color: #0F172A;
+  color: #F8FAFC;
+}
+
+html.dark ::placeholder,
+html[data-theme="dark"] ::placeholder {
+  color: #94A3B8;
+  opacity: 1;
+}
+
+/* Keep solid bright buttons crisp dark-ink if explicitly bright */
+html.dark :is(.bg-amber-400, .bg-yellow-300, .bg-yellow-400):not([class*="dark:bg-"]),
+html[data-theme="dark"] :is(.bg-amber-400, .bg-yellow-300, .bg-yellow-400):not([class*="dark:bg-"]) {
+  color: #111827 !important;
+}
+
+/* Sleek Rounded Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.52);
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition: none !important;
+  }
+
+  button:not(:disabled)[class*="bg-"]:hover,
+  button:not(:disabled)[class*="bg-"]:active,
+  a[class*="bg-"]:hover,
+  a[class*="bg-"]:active {
+    transform: none !important;
+  }
+}
