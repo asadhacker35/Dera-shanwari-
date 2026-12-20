@@ -138,6 +138,7 @@ import {
 } from '../lib/supabaseDb';
 import {subscribePortalRealtime} from '../lib/supabaseRealtime';
 import {formatSupabaseFriendlyError} from '../lib/supabaseAuth';
+import {formatCustomerCheckoutError} from '../lib/customerCheckoutError';
 
 const PENDING_TRACKING_QUEUE_KEY = 'dera_pending_tracking_v1';
 
@@ -1852,11 +1853,7 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({onOpenAdminPortal, onOp
         } else {
           submitLockRef.current = false;
           setSubmitting(false);
-          setCheckoutError(
-            err instanceof Error
-              ? `Unable to submit order: ${err.message}`
-              : 'Unable to submit order right now. Please try WhatsApp Order below.',
-          );
+          setCheckoutError(formatCustomerCheckoutError(err));
           return;
         }
       }
