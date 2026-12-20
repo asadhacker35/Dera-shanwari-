@@ -40,7 +40,7 @@ jobs:
       - name: Verify Supabase public key
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
         run: |
           node - <<'NODE'
           const key = process.env.VITE_SUPABASE_ANON_KEY || '';
@@ -64,7 +64,7 @@ jobs:
           VITE_BASE_PATH: /
           VITE_BACKEND_PROVIDER: supabase
           VITE_SUPABASE_URL: https://ljxazpzltfnowsrhdgwe.supabase.co
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
         run: |
           npm run build --prefix app-source
           cp app-source/dist/index.html app-source/dist/404.html

@@ -9,7 +9,7 @@ Target Supabase Project:
 
 ## 1. Required Environment Variables (Google AI Studio Secrets)
 
-For GitHub Pages, the workflow fixes `VITE_SUPABASE_URL` to the project URL and reads `VITE_SUPABASE_ANON_KEY` from the repository's **Settings → Secrets and variables → Actions** as a secret with that exact name. For Google AI Studio builds, add the variables below in **Settings → Secrets**. Never commit keys into source code.
+For GitHub Pages, the workflow fixes `VITE_SUPABASE_URL` to the project URL and reads `VITE_SUPABASE_ANON_KEY` from **Settings → Secrets and variables → Actions** as a repository secret or variable with that exact name. For Google AI Studio builds, add the variables below in **Settings → Secrets**. Never commit keys into source code.
 
 | Variable | Visibility | Where to find in Supabase Dashboard |
 |---|---|---|

@@ -203,6 +203,7 @@ describe('Repository Repair Verification (Findings A–H)', () => {
     assert.match(wf, /VITE_BACKEND_PROVIDER:\s*supabase/);
     assert.match(wf, /VITE_SUPABASE_URL:\s*https:\/\/ljxazpzltfnowsrhdgwe\.supabase\.co/);
     assert.match(wf, /secrets\.VITE_SUPABASE_ANON_KEY/);
+    assert.match(wf, /vars\.VITE_SUPABASE_ANON_KEY/);
     assert.match(wf, /Verify Supabase public key/);
     assert.match(wf, /role === 'service_role'/);
     assert.doesNotMatch(wf, /VITE_SUPABASE_SECRET_KEY\s*:/);
