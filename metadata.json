@@ -1,8 +1,0 @@
-{
-  "name": "Dera Shanwari — Order Online",
-  "description": "Customer online ordering, QR dine-in, takeaway, GPS delivery, and live order tracking storefront for Dera Shanwari Restaurant & Fast Food.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

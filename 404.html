@@ -1,33 +1,27 @@
 <!doctype html>
-<html lang="en" data-dera-app="customer">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dera Shanwari — Order Online</title>
-    <meta name="description" content="Order authentic Shanwari Karahi, BBQ, and Fast Food online with GPS delivery, EasyPaisa, JazzCash & Cash on Delivery." />
-    <meta property="og:title" content="Dera Shanwari — Order Online" />
-    <meta property="og:description" content="Order authentic Shanwari Karahi, BBQ, and Fast Food online with GPS delivery, EasyPaisa, JazzCash & Cash on Delivery." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Dera Shanwari Super App</title>
+    <meta name="application-name" content="Dera Shanwari Super App" />
+    <meta name="description" content="Unified Dera Shanwari Super App — Online Ordering, Counter POS, Waiter Terminal, Rider Delivery, Daily Offers & Admin Control Center." />
+    <meta property="og:title" content="Dera Shanwari Super App" />
+    <meta property="og:description" content="Unified Dera Shanwari Super App — Online Ordering, Counter POS, Waiter Terminal, Rider Delivery, Daily Offers & Admin Control Center." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://derashanwariss.cc.cd/branding/customer/customer-logo-original.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#B91C1C" />
+    <meta name="theme-color" content="#DC2626" />
+    <meta name="msapplication-TileColor" content="#DC2626" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dera Shanwari" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./branding/customer/apple-touch-icon.png?v=20261217b" />
-    <link rel="icon" type="image/png" sizes="64x64" href="./branding/customer/favicon.png?v=20261217b" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./branding/customer/customer-icon-192.png?v=20261217b" />
-    <link rel="shortcut icon" href="./favicon.ico?v=20261217b" />
-    <link rel="preload" as="image" href="./branding/customer/customer-logo-original.png" fetchpriority="high" />
-    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://botline-media.s3.ap-southeast-1.amazonaws.com" crossorigin />
+    <link rel="apple-touch-icon" href="./branding/admin/apple-touch-icon.png" />
+    <link rel="apple-touch-startup-image" href="./pwa-512x512.png" />
+    <link rel="icon" type="image/png" href="./branding/admin/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" /></noscript>
-    <link rel="modulepreload" href="./js/customer.js" fetchpriority="high" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <script>
       (function () {
         try {
@@ -42,33 +36,99 @@
             document.documentElement.dataset.theme = 'light';
             document.documentElement.style.colorScheme = 'light';
           }
+          // Safe stale-chunk recovery: reload at most once per session if a lazy chunk fails after deploy
+          window.addEventListener('vite:preloadError', function (ev) {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+            if (!sessionStorage.getItem('dera_chunk_reloaded')) {
+              sessionStorage.setItem('dera_chunk_reloaded', '1');
+              window.location.reload();
+            } else {
+              window.__DERA_SHOW_BOOT_ERROR__('Updated app assets could not load cleanly. Tap Reset Cache & Reload.');
+            }
+          });
+          window.__DERA_RESET_CACHE_AND_RELOAD__ = function () {
+            try { sessionStorage.removeItem('dera_chunk_reloaded'); } catch (e) {}
+            var jobs = [];
+            try {
+              if ('serviceWorker' in navigator) {
+                jobs.push(
+                  navigator.serviceWorker.getRegistrations().then(function (regs) {
+                    return Promise.all((regs || []).map(function (r) { return r.unregister(); }));
+                  }),
+                );
+              }
+            } catch (e) {}
+            try {
+              if ('caches' in window) {
+                jobs.push(
+                  caches.keys().then(function (keys) {
+                    return Promise.all((keys || []).map(function (k) { return caches.delete(k); }));
+                  }),
+                );
+              }
+            } catch (e) {}
+            Promise.all(jobs)
+              .catch(function () {})
+              .finally(function () {
+                try {
+                  var nextUrl = new URL(window.location.href);
+                  nextUrl.searchParams.set('v', String(Date.now()));
+                  window.location.replace(nextUrl.toString());
+                } catch (e) {
+                  window.location.reload();
+                }
+              });
+          };
+          window.__DERA_SHOW_BOOT_ERROR__ = function (msg) {
+            if (window.__DERA_APP_MOUNTED__) return;
+            var root = document.getElementById('root');
+            if (!root) return;
+            var safe = String(msg || 'Application failed to start. Please clear cache and reload.').replace(/[<>&]/g, '');
+            root.innerHTML =
+              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#0B1120;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif">' +
+              '<div style="max-width:440px;width:100%;background:#111827;border:1px solid #334155;border-radius:18px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.45)">' +
+              '<div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#F59E0B;margin-bottom:6px">Dera Shanwari Super App</div>' +
+              '<h1 style="margin:0 0 8px;font-size:18px;font-weight:800;color:#FB7185">Startup Recovery</h1>' +
+              '<p style="margin:0 0 18px;font-size:13px;line-height:1.55;color:#CBD5E1;word-break:break-word">' + safe + '</p>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+              '<button type="button" onclick="window.__DERA_RESET_CACHE_AND_RELOAD__()" style="padding:10px 16px;border:0;border-radius:10px;background:#DC2626;color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer">Clear Cache &amp; Reload</button>' +
+              '<button type="button" onclick="window.location.reload()" style="padding:10px 16px;border:1px solid #475569;border-radius:10px;background:#1E293B;color:#E2E8F0;font-weight:600;font-size:13px;cursor:pointer">Reload Page</button>' +
+              '</div></div></div>';
+          };
+          window.addEventListener('error', function (ev) {
+            if (!window.__DERA_APP_MOUNTED__) {
+              var target = ev && ev.target;
+              if (target && target.tagName === 'SCRIPT') {
+                window.__DERA_SHOW_BOOT_ERROR__('Failed to load app bundle (' + (target.getAttribute('src') || 'app.js') + '). Check internet or tap Clear Cache & Reload.');
+                return;
+              }
+              window.__DERA_SHOW_BOOT_ERROR__((ev && (ev.message || (ev.error && ev.error.message))) || 'Startup runtime error');
+            }
+          }, true);
+          window.addEventListener('unhandledrejection', function (ev) {
+            if (!window.__DERA_APP_MOUNTED__) {
+              var reason = ev && ev.reason;
+              window.__DERA_SHOW_BOOT_ERROR__((reason && reason.message) || reason || 'Unhandled startup rejection');
+            }
+          });
+          setTimeout(function () {
+            if (!window.__DERA_APP_MOUNTED__) {
+              window.__DERA_SHOW_BOOT_ERROR__('The application is taking too long to start or a cached bundle failed to run.');
+            }
+          }, 10000);
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" crossorigin href="./css/styles.css" />
-    <link rel="stylesheet" href="./css/premium-theme.css?v=20261217b" />
-    <script type="module" crossorigin src="./js/customer.js"></script>
-    <link rel="manifest" href="./manifest.webmanifest?v=20261217b" />
-    <script id="vite-plugin-pwa:register-sw" defer src="./registerSW.js"></script>
-  </head>
+    <script type="module" crossorigin src="/app.js"></script>
+    <link rel="stylesheet" crossorigin href="/style.css">
+  <link rel="manifest" href="/manifest.webmanifest"></head>
   <body class="bg-[#F5F7FA] text-[#172033] dark:bg-[#0B1120] dark:text-slate-100 antialiased selection:bg-blue-600/15 selection:text-blue-900 dark:selection:bg-blue-500/25 dark:selection:text-blue-200 transition-colors duration-200">
-    <div id="root"><style>
-      .ds-shell{max-width:1280px;margin:0 auto;padding:12px 16px 40px;font-family:system-ui,-apple-system,sans-serif}
-      .ds-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:18px;background:rgba(255,251,246,.92);border:1px solid #F1DFC9}
-      .ds-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#1C120C}
-      .ds-logo{width:38px;height:38px;border-radius:12px;object-fit:cover;background:#09090B;border:1px solid #F1DFC9}
-      .ds-hero{margin-top:14px;padding:22px 20px;border-radius:22px;background:linear-gradient(135deg,#FFF4E6 0%,#FFE8D1 100%);border:1px solid #F3D4B1;color:#1C120C}
-      .ds-tag{display:inline-block;padding:4px 10px;border-radius:999px;background:#C81E1E;color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em}
-      .ds-h1{margin:10px 0 4px;font-size:22px;font-weight:800}
-      .ds-sub{margin:0;font-size:13px;color:#574C44}
-      .ds-pills{display:flex;gap:8px;overflow:hidden;margin:14px 0}
-      .ds-pill{height:34px;min-width:86px;border-radius:999px;background:#FFF;border:1px solid #F1DFC9}
-      .ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-      .ds-card{height:152px;border-radius:18px;background:#FFF;border:1px solid #F1DFC9}
-      html.dark .ds-bar,html.dark .ds-pill,html.dark .ds-card{background:#1E1612;border-color:rgba(251,191,36,.16)}
-      html.dark .ds-brand{color:#FAF5EE}
-      html.dark .ds-hero{background:linear-gradient(135deg,#241812 0%,#1A120E 100%);border-color:rgba(251,191,36,.20);color:#FAF5EE}
-      html.dark .ds-sub{color:#E2D6C7}
-    </style><div class="ds-shell" aria-busy="true"><div class="ds-bar"><div class="ds-brand"><img class="ds-logo" src="./branding/customer/customer-logo-original.png" alt="Dera Shanwari" width="38" height="38"/><span>Dera Shanwari</span></div><span class="ds-tag">FRESH MENU</span></div><div class="ds-hero"><div class="ds-h1">Dera Shanwari Restaurant &amp; Fast Food</div><p class="ds-sub">Fresh Peshawari Karahi &bull; Charcoal BBQ &bull; Fast Food</p></div><div class="ds-pills"><div class="ds-pill"></div><div class="ds-pill"></div><div class="ds-pill"></div><div class="ds-pill"></div></div><div class="ds-grid"><div class="ds-card"></div><div class="ds-card"></div><div class="ds-card"></div><div class="ds-card"></div></div></div></div>
+    <div id="root">
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif">
+        <div style="padding:16px 22px;border-radius:16px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.06);font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px">
+          <span>Loading Dera Shanwari...</span>
+        </div>
+      </div>
+    </div>
   </body>
 </html>
