@@ -1,10 +1,9 @@
 /**
- * Backend Mode Controller — Non-Destructive Firebase -> Supabase Cutover
+ * Backend Mode Controller — explicit Supabase selection fails closed.
  *
- * Keeps Firebase 100% operational as an automatic fallback until
- * VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are configured in the environment.
- * Once configured, all 5 portals (Admin, Counter, Waiter, Rider, Customer)
- * automatically use Supabase (Auth, PostgreSQL, Realtime, Storage).
+ * Production builds select Supabase intentionally. In `auto` mode, Firebase
+ * remains the compatibility fallback until the Supabase URL and public key exist.
+ * An explicitly selected Supabase build never silently sends writes to Firestore.
  */
 
 export const EXPECTED_SUPABASE_PROJECT_REF = 'ljxazpzltfnowsrhdgwe';
@@ -81,7 +80,9 @@ export function getSupabaseClientEnvStatus(): SupabaseClientEnvStatus {
   const hasPublishableKey = Boolean(rawAnonKey) && !rejectedSecretInClientEnv;
 
   let provider: BackendProvider = 'firebase';
-  if (forcedProvider === 'firebase') {
+  if (forcedProvider === 'supabase') {
+    provider = 'supabase';
+  } else if (forcedProvider === 'firebase') {
     provider = 'firebase';
   } else if (hasPublishableKey && rawUrl) {
     provider = 'supabase';

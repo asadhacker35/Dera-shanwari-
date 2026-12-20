@@ -134,6 +134,27 @@ test('Security Guard: rejects SUPABASE_SECRET_KEY or service_role JWT in client 
   assert.equal(Object.keys(serverReport).includes('secretKey'), false);
 });
 
+test('Explicit Supabase provider fails closed when the publishable key is missing', () => {
+  const names = ['VITE_BACKEND_PROVIDER', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'] as const;
+  const previous = new Map(names.map((name) => [name, process.env[name]]));
+  process.env.VITE_BACKEND_PROVIDER = 'supabase';
+  process.env.VITE_SUPABASE_URL = EXPECTED_SUPABASE_URL;
+  delete process.env.VITE_SUPABASE_ANON_KEY;
+
+  try {
+    const status = getSupabaseClientEnvStatus();
+    assert.equal(status.provider, 'supabase');
+    assert.equal(status.hasPublishableKey, false);
+    assert.deepEqual(status.missingClientVars, ['VITE_SUPABASE_ANON_KEY']);
+  } finally {
+    for (const name of names) {
+      const value = previous.get(name);
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
 test('Bi-directional Firebase <-> Supabase mappers preserve all critical fields cleanly', () => {
   const settingsRow = mapSettingsToSupabaseRow({
     name: 'Dera Shanwari',

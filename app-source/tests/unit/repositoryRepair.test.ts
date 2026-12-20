@@ -200,6 +200,12 @@ describe('Repository Repair Verification (Findings A–H)', () => {
     assert.match(wf, /npm test --prefix app-source/);
     assert.match(wf, /VITE_APP_MODE:\s*dual/);
     assert.match(wf, /VITE_BASE_PATH:\s*\//);
+    assert.match(wf, /VITE_BACKEND_PROVIDER:\s*supabase/);
+    assert.match(wf, /VITE_SUPABASE_URL:\s*https:\/\/ljxazpzltfnowsrhdgwe\.supabase\.co/);
+    assert.match(wf, /secrets\.VITE_SUPABASE_ANON_KEY/);
+    assert.match(wf, /Verify Supabase public key/);
+    assert.match(wf, /role === 'service_role'/);
+    assert.doesNotMatch(wf, /VITE_SUPABASE_SECRET_KEY\s*:/);
     assert.match(wf, /cp app-source\/dist\/index\.html app-source\/dist\/404\.html/);
     assert.match(wf, /node app-source\/scripts\/clean-pages-dist\.mjs app-source\/dist/);
     assert.match(wf, /cp -a app-source\/dist\/\. \./);

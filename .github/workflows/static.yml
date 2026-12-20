@@ -37,11 +37,34 @@ jobs:
       - name: Run all automated tests
         run: npm test --prefix app-source
 
+      - name: Verify Supabase public key
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          node - <<'NODE'
+          const key = process.env.VITE_SUPABASE_ANON_KEY || '';
+          const parts = key.split('.');
+          let role = '';
+          if (parts.length === 3) {
+            try {
+              role = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')).role || '';
+            } catch {}
+          }
+          if (!key || key.startsWith('sb_secret_') || role === 'service_role') {
+            console.error('A Supabase Publishable Key is required; do not configure a Secret Key or service_role key.');
+            process.exit(1);
+          }
+          NODE
+
       - name: Build and refresh the branch-root Pages site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           VITE_APP_MODE: dual
           VITE_BASE_PATH: /
+          VITE_BACKEND_PROVIDER: supabase
+          VITE_SUPABASE_URL: https://ljxazpzltfnowsrhdgwe.supabase.co
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           npm run build --prefix app-source
           cp app-source/dist/index.html app-source/dist/404.html

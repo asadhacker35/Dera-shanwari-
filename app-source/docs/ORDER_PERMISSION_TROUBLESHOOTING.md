@@ -1,36 +1,25 @@
-# Checkout “Missing or insufficient permissions”
+# Customer checkout: Supabase backend
 
-## What the error means
+## Root cause
 
-The customer checkout first ensures a Firebase Auth UID, then writes the new customer order to Firestore at `orders/{orderId}`. The message `Missing or insufficient permissions` is Firebase Firestore's `permission-denied` response: the active Firestore database's deployed Security Rules rejected that write. In the current client flow, the primary `orders` write is the operation that fails; a later `publicOrderTracking` write is caught and queued separately, so that secondary tracking write should not cause this checkout error.
+The app already contains a Supabase atomic order-creation path (`rpc_create_order_atomic`), but the GitHub Pages build previously supplied neither `VITE_SUPABASE_URL` nor `VITE_SUPABASE_ANON_KEY`. With no Supabase credentials, the automatic backend selector chose Firebase, so customer checkout attempted a Firestore write and surfaced Firestore's permission/quota error.
 
-The source rules in `app-source/firestore.rules` already contain a narrow customer-order rule. It permits an authenticated customer to create a valid `customer_web` order only when `customerUid` equals that caller's Firebase UID, and it restricts the order state, fields, and total arithmetic. It does not open general database access. If the live app still receives `permission-denied`, likely causes are that the rules in the Firebase Console are older/different, the app is pointed at a different project/database, or the caller did not obtain a Firebase Auth session.
+## Production behavior after the cutover
 
-## Important: GitHub Pages does not publish Firebase Rules
+The Pages build explicitly selects Supabase and uses the project URL `https://ljxazpzltfnowsrhdgwe.supabase.co`. It reads the public Supabase Publishable Key from the GitHub Actions repository secret `VITE_SUPABASE_ANON_KEY`. The order path calls `rpc_create_order_atomic`, which creates the order and related records atomically in Supabase Postgres. Production fails the build if that key is absent or looks like a Supabase Secret Key / legacy `service_role` key. The app also fails closed if Supabase is explicitly selected but the client key is missing; it does not silently send the order to Firestore.
 
-The GitHub Actions workflow builds and publishes the static website. It does not deploy Firestore Rules, Firebase Auth settings, Cloud Functions, or Supabase migrations. Therefore, replacing the website bundle alone cannot change the live Firestore permissions.
+The existing Firestore checkout branch remains available only for deliberate legacy/local `firebase` or `auto` configurations. It is not the production Pages provider after this change.
 
-The app's configured Firebase IDs are in `app-source/firebase-applet-config.json` and `app-source/firebase.json`. The intended project is `gen-lang-client-0720723059`; the named Firestore database is `ai-studio-android-derashan-98dceec4-93fc-4e01-84ca-3f9b56493693`. Confirm that the Firebase Console is showing these exact IDs before changing rules.
+## Supabase setup checklist
 
-## Safest Firestore fix
+1. In the Supabase project `ljxazpzltfnowsrhdgwe`, use **Project Settings → API Keys → Publishable Key** (`sb_publishable_...`). The `anon` JWT is also a public client key if the dashboard shows the legacy key format.
+2. Store that value in the GitHub repository under **Settings → Secrets and variables → Actions** with the exact name `VITE_SUPABASE_ANON_KEY`. Do not use `SUPABASE_SECRET_KEY`, `sb_secret_...`, or a `service_role` JWT in any `VITE_*` variable.
+3. Confirm migrations `001–004` have been applied to this same Supabase project. They define the schema, RLS, `rpc_create_order_atomic`, Realtime, and Storage policies. The website workflow builds frontend assets; it does not run database migrations.
+4. After deployment, place one low-value test order and verify that it appears in Supabase `public.orders` with `channel = 'customer_web'`, along with its order items and tracking row. Do not expect the old Firestore orders to appear automatically; historical data requires a separate migration.
 
-1. In Firebase Console, open the project above, select the named database above, then open **Firestore Database → Rules**. Do not select a different/default database by mistake.
-2. Save a backup of the currently deployed rules first. The repository rules file covers other collections and staff roles too, so do not overwrite a production ruleset without reviewing that backup and the full intended ruleset.
-3. Compare the deployed `/orders/{orderId}` create rule with the customer rule in `app-source/firestore.rules` (search for `match /orders/{orderId}` and `isValidCustomerWebOrder`). Publish the repository's complete ruleset only if it is the intended policy for this project/database.
-4. In **Authentication → Sign-in method**, enable **Anonymous** if customers can check out without a Firebase account. If Google sign-in is used instead, verify the relevant web domains are in **Authentication → Settings → Authorized domains** (including the live custom domain).
-5. Alternatively, from the repository root on a computer with Firebase CLI installed and authenticated, run:
+## If checkout still fails
 
-   ```sh
-   firebase deploy --only firestore:rules --project gen-lang-client-0720723059
-   ```
-
-   `firebase.json` names the Firestore database used by this app. Review the CLI preview/target before confirming deployment.
-6. Test a single low-value Cash-on-Delivery order on the live site, then confirm that its `orders/{id}` document has `channel: "customer_web"`, `status: "pending"`, and the current customer's `customerUid`.
-
-Never use `allow read, write: if true` or disable rules to make checkout pass; that would expose orders and customer data.
-
-## Firebase versus Supabase
-
-The website selects one backend per build; it does not write the same order to Firebase and Supabase simultaneously. The current GitHub Pages workflow does not inject `VITE_SUPABASE_ANON_KEY`, so `app-source/src/lib/backendMode.ts` selects Firebase by default. That means a Firebase Firestore error is not fixed by changing Supabase RLS unless the published frontend is deliberately switched to Supabase.
-
-If Supabase is intended to be the active backend instead, configure the correct `VITE_SUPABASE_URL` and a public Supabase publishable/anon key for the frontend build, select Supabase deliberately, then apply and verify the migrations in `app-source/supabase/migrations/` in numeric order. Confirm that customer web orders can execute the atomic order-creation RPC and that RLS permits only the intended `customer_web` insert. Never place `SUPABASE_SECRET_KEY` or a `service_role` key in a `VITE_*` variable or browser bundle.
+- Open Supabase **Logs → Postgres** and inspect the `rpc_create_order_atomic` error at the time of the attempt. Also check browser Network requests for a failed call to `/rest/v1/rpc/rpc_create_order_atomic`; never share the Publishable Key publicly beyond its intended browser use, and never expose the Secret Key.
+- Confirm the deployed Pages build used the latest `main` commit and that GitHub Actions secret is spelled exactly `VITE_SUPABASE_ANON_KEY`.
+- Confirm the four migrations were applied to project `ljxazpzltfnowsrhdgwe`, not a different Supabase project. The app does not dual-write orders to Firebase and Supabase.
+- Supabase Publishable/anon keys are intended for browser clients; access control must come from RLS and the bounded atomic RPC, not from hiding that public key. Never solve an access error by disabling RLS or granting unrestricted table writes.
